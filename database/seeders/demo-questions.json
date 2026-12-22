@@ -1,0 +1,1217 @@
+[
+  {
+    "subject": "Cơ sở dữ liệu",
+    "topic": "[Demo] Truy vấn SQL",
+    "title": "[Demo] Trắc nghiệm truy vấn SQL",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Câu lệnh SQL nào lấy dữ liệu từ một bảng?",
+        "answers": [
+          "ALTER",
+          "INSERT",
+          "DELETE",
+          "SELECT"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Mệnh đề nào lọc từng dòng trước khi nhóm dữ liệu?",
+        "answers": [
+          "GROUP BY",
+          "HAVING",
+          "WHERE",
+          "ORDER BY"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Hàm nào đếm số dòng, kể cả dòng chứa giá trị NULL?",
+        "answers": [
+          "COUNT(*)",
+          "AVG(*)",
+          "SUM(*)",
+          "MAX(*)"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Mệnh đề nào lọc kết quả sau khi GROUP BY?",
+        "answers": [
+          "LIMIT",
+          "WHERE",
+          "HAVING",
+          "DISTINCT"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "INNER JOIN trả về những dòng nào?",
+        "answers": [
+          "Mọi dòng bảng bên trái",
+          "Những dòng không khớp điều kiện",
+          "Những dòng thỏa điều kiện kết nối ở cả hai bảng",
+          "Mọi dòng thuộc cả hai bảng kể cả không khớp"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Trong MySQL, ORDER BY diem DESC sắp xếp điểm như thế nào?",
+        "answers": [
+          "Theo thứ tự thêm bản ghi",
+          "Từ cao xuống thấp",
+          "Từ thấp lên cao",
+          "Theo độ dài tên cột"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Một cột có ba giá trị 10, NULL, 20. AVG(cot) trả về gì?",
+        "answers": [
+          "10",
+          "30",
+          "15",
+          "NULL"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Có 3 dòng thỏa điều kiện WHERE, trong đó 2 dòng có cot khác NULL. COUNT(cot) trả về gì?",
+        "answers": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ],
+        "correct": 1,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Cơ sở dữ liệu",
+    "topic": "[Demo] Thiết kế và giao dịch",
+    "title": "[Demo] Thiết kế CSDL quan hệ",
+    "minutes": 25,
+    "questions": [
+      {
+        "question": "Vai trò chính của khóa chính là gì?",
+        "answers": [
+          "Sắp xếp tên bảng theo chữ cái",
+          "Định danh duy nhất mỗi dòng",
+          "Tự động xóa bảng",
+          "Mã hóa mọi cột"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Khóa ngoại dùng để làm gì?",
+        "answers": [
+          "Duy trì tham chiếu hợp lệ đến dữ liệu liên quan",
+          "Bắt buộc mọi cột là chuỗi",
+          "Định dạng ngày tháng",
+          "Tăng kích thước bảng"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Quan hệ một-nhiều thường đặt khóa ngoại ở đâu?",
+        "answers": [
+          "Mọi bảng trong CSDL",
+          "Bảng phía nhiều",
+          "Chỉ bảng phía một và không có bảng khác",
+          "Không sử dụng khóa ngoại"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Ràng buộc UNIQUE ngăn điều gì đối với giá trị khác NULL?",
+        "answers": [
+          "Đọc đồng thời",
+          "Thêm dòng mới",
+          "Thay đổi kiểu dữ liệu",
+          "Trùng lặp giá trị khóa"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Bảng trung gian thường dùng để biểu diễn quan hệ nào?",
+        "answers": [
+          "Nhiều-nhiều",
+          "Thuộc tính đơn",
+          "Một-một bắt buộc",
+          "Không có quan hệ"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Khi giao dịch chưa COMMIT và cần hủy thay đổi, dùng lệnh nào?",
+        "answers": [
+          "ROLLBACK",
+          "SELECT",
+          "GRANT",
+          "DESCRIBE"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Tính nguyên tử (atomicity) của giao dịch có ý nghĩa gì?",
+        "answers": [
+          "Toàn bộ thao tác thành công hoặc toàn bộ bị hủy",
+          "Mọi bảng chỉ được có một dòng",
+          "Giao dịch luôn chạy nhanh hơn SELECT",
+          "Mỗi thao tác phải chạy ở máy khác"
+        ],
+        "correct": 0,
+        "level": "kho"
+      },
+      {
+        "question": "Một thuộc tính không khóa phụ thuộc bắc cầu vào khóa chính thông qua thuộc tính không khóa khác. Chuẩn hóa 3NF hướng đến điều gì?",
+        "answers": [
+          "Loại bỏ phụ thuộc bắc cầu không phù hợp",
+          "Tạo thêm bản sao dữ liệu ở mọi bảng",
+          "Chuyển mọi cột thành TEXT",
+          "Loại bỏ toàn bộ khóa"
+        ],
+        "correct": 0,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Lập trình Web",
+    "topic": "[Demo] HTML và CSS",
+    "title": "[Demo] HTML & CSS nền tảng",
+    "minutes": 15,
+    "questions": [
+      {
+        "question": "Phần tử HTML nào tạo liên kết đến trang khác?",
+        "answers": [
+          "<p>",
+          "<h1>",
+          "<a>",
+          "<span>"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Thuộc tính CSS nào đặt màu chữ?",
+        "answers": [
+          "color",
+          "background-color",
+          "width",
+          "margin"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Thuộc tính alt trên thẻ img có mục đích chính gì?",
+        "answers": [
+          "Cung cấp văn bản thay thế mô tả ảnh",
+          "Thay đổi định dạng tệp ảnh",
+          "Tự động tải ảnh lên",
+          "Tạo màu nền cho ảnh"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "CSS display: flex được dùng chủ yếu để làm gì?",
+        "answers": [
+          "Bố trí phần tử con linh hoạt theo một chiều",
+          "Thay đổi nội dung văn bản",
+          "Gửi biểu mẫu đến máy chủ",
+          "Nén hình ảnh"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Thuộc tính nào tạo khoảng trống bên trong đường viền của hộp CSS?",
+        "answers": [
+          "padding",
+          "outline",
+          "margin",
+          "position"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Thẻ HTML nào phù hợp nhất với vùng liên kết điều hướng chính?",
+        "answers": [
+          "<footer>",
+          "<small>",
+          "<nav>",
+          "<code>"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Với box-sizing: border-box, width: 200px, padding mỗi bên 10px và border mỗi bên 2px, chiều rộng phần nội dung là bao nhiêu?",
+        "answers": [
+          "200px",
+          "220px",
+          "176px",
+          "224px"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Hai quy tắc cùng origin, cùng importance, cùng layer: #menu và .menu. Quy tắc nào có specificity cao hơn?",
+        "answers": [
+          "#menu",
+          "Hai quy tắc luôn ngang nhau",
+          ".menu",
+          "Chỉ phụ thuộc kích thước màn hình"
+        ],
+        "correct": 0,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Lập trình Web",
+    "topic": "[Demo] HTTP và Laravel",
+    "title": "[Demo] HTTP, PHP và mô hình MVC",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Mã trạng thái HTTP 404 nghĩa là gì?",
+        "answers": [
+          "Máy chủ đang quá tải",
+          "Yêu cầu thành công",
+          "Không tìm thấy tài nguyên",
+          "Chuyển hướng vĩnh viễn"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Trong MVC, View chịu trách nhiệm chính về điều gì?",
+        "answers": [
+          "Quản lý tiến trình hệ điều hành",
+          "Định tuyến mạng vật lý",
+          "Quản lý tài khoản MySQL",
+          "Hiển thị giao diện"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "PHP sử dụng ký hiệu nào ở đầu tên biến?",
+        "answers": [
+          "%",
+          "$",
+          "@",
+          "#"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Trong Laravel, route dùng để làm gì?",
+        "answers": [
+          "Chuyển CSS sang ảnh",
+          "Ánh xạ yêu cầu HTTP tới phần xử lý phù hợp",
+          "Tạo khóa chính trong MySQL",
+          "Thay đổi BIOS"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Phương thức HTTP nào thường dùng để gửi biểu mẫu tạo dữ liệu?",
+        "answers": [
+          "OPTIONS",
+          "TRACE",
+          "HEAD",
+          "POST"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Cơ chế CSRF token trong biểu mẫu giúp chống lại nguy cơ nào?",
+        "answers": [
+          "Mất nguồn điện",
+          "Mọi lỗi đánh máy",
+          "Tràn bộ nhớ RAM vật lý",
+          "Giả mạo yêu cầu từ một trang khác khi người dùng đã đăng nhập"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Middleware kiểm tra quyền trả về HTTP 403 có ý nghĩa gì?",
+        "answers": [
+          "Không tồn tại máy chủ DNS",
+          "Đã tạo tài nguyên mới",
+          "Yêu cầu đang chuyển hướng tạm thời",
+          "Máy chủ hiểu yêu cầu nhưng từ chối quyền truy cập"
+        ],
+        "correct": 3,
+        "level": "kho"
+      },
+      {
+        "question": "Trong Blade, cú pháp {{ $name }} mặc định xử lý HTML trong dữ liệu thế nào?",
+        "answers": [
+          "Xóa toàn bộ biến khỏi bộ nhớ",
+          "Luôn hiển thị HTML thô",
+          "Thực thi chuỗi như PHP",
+          "Escape các ký tự HTML đặc biệt"
+        ],
+        "correct": 3,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Lập trình Python",
+    "topic": "[Demo] Cú pháp và kiểu dữ liệu",
+    "title": "[Demo] Python cơ bản",
+    "minutes": 15,
+    "questions": [
+      {
+        "question": "Hàm nào in nội dung ra màn hình trong Python?",
+        "answers": [
+          "printfn()",
+          "echo()",
+          "print()",
+          "displayText()"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Kiểu dữ liệu nào biểu diễn True và False?",
+        "answers": [
+          "float",
+          "list",
+          "bool",
+          "str"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Giá trị của len(\"Python\") là bao nhiêu?",
+        "answers": [
+          "0",
+          "7",
+          "5",
+          "6"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Kết quả của 17 // 5 là bao nhiêu?",
+        "answers": [
+          "2",
+          "3.4",
+          "4",
+          "3"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Kết quả list(range(1, 4)) là gì?",
+        "answers": [
+          "[4]",
+          "[1, 2, 3, 4]",
+          "[1, 2, 3]",
+          "[0, 1, 2, 3]"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Nếu a = [3, 5, 7], a[-1] có giá trị nào?",
+        "answers": [
+          "7",
+          "Lỗi chỉ số",
+          "5",
+          "3"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Kết quả của [x * 2 for x in range(4) if x % 2 == 1] là gì?",
+        "answers": [
+          "[2, 4, 6, 8]",
+          "[1, 3]",
+          "[2, 6]",
+          "[0, 4]"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Sau a = [1, 2]; b = a; b.append(3), a có giá trị gì?",
+        "answers": [
+          "[1, 2, 3]",
+          "[3]",
+          "[1, 2]",
+          "[]"
+        ],
+        "correct": 0,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Lập trình Python",
+    "topic": "[Demo] Hàm và cấu trúc dữ liệu",
+    "title": "[Demo] Hàm, dictionary và xử lý lỗi",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Từ khóa khai báo hàm trong Python là gì?",
+        "answers": [
+          "func",
+          "function",
+          "method",
+          "def"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Kiểu dữ liệu nào lưu các cặp khóa-giá trị?",
+        "answers": [
+          "bool",
+          "dict",
+          "tuple",
+          "int"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Từ khóa nào trả giá trị từ hàm?",
+        "answers": [
+          "break",
+          "continue",
+          "import",
+          "return"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Phương thức nào thêm một phần tử vào cuối list?",
+        "answers": [
+          "append()",
+          "keys()",
+          "lower()",
+          "split()"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Biểu thức set([1, 1, 2, 3]) chứa bao nhiêu phần tử?",
+        "answers": [
+          "4",
+          "3",
+          "2",
+          "1"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Khối except được thực thi trong trường hợp nào?",
+        "answers": [
+          "Chỉ khi có vòng lặp",
+          "Có ngoại lệ phù hợp phát sinh trong try",
+          "Luôn chạy trước try",
+          "Chỉ khi chương trình kết thúc bình thường"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Nếu d = {\"a\": 2}, d.get(\"b\", 0) trả về gì?",
+        "answers": [
+          "KeyError",
+          "0",
+          "2",
+          "None"
+        ],
+        "correct": 1,
+        "level": "kho"
+      },
+      {
+        "question": "Hàm def f(a, b=2): return a * b; gọi f(4) cho kết quả nào?",
+        "answers": [
+          "Lỗi thiếu đối số",
+          "6",
+          "4",
+          "8"
+        ],
+        "correct": 3,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Mạng máy tính",
+    "topic": "[Demo] Mô hình mạng và giao thức",
+    "title": "[Demo] Kiến thức mạng máy tính",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Thiết bị nào chuyển tiếp gói tin giữa các mạng IP?",
+        "answers": [
+          "Máy in",
+          "Bàn phím",
+          "Màn hình",
+          "Router"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "DNS có chức năng thường gặp nào?",
+        "answers": [
+          "Cấp nguồn cho thiết bị",
+          "Biên dịch mã nguồn",
+          "Mã hóa tất cả tệp trên máy",
+          "Phân giải tên miền thành địa chỉ IP"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Giao thức HTTP được sử dụng chủ yếu để làm gì?",
+        "answers": [
+          "Định dạng tệp ảnh",
+          "Điều khiển nguồn điện",
+          "Chia ổ đĩa",
+          "Trao đổi tài nguyên Web"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "TCP có đặc điểm nào?",
+        "answers": [
+          "Cung cấp luồng byte có thứ tự và cơ chế truyền tin cậy",
+          "Không sử dụng số cổng",
+          "Không có cơ chế truyền lại",
+          "Chỉ dùng cho âm thanh"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "DHCP thường đảm nhiệm việc gì?",
+        "answers": [
+          "Cấp cấu hình IP tự động cho thiết bị",
+          "Mã hóa mật khẩu trong CSDL",
+          "Tạo tên miền mới",
+          "Chấm điểm bài thi"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "HTTPS sử dụng công nghệ nào để bảo vệ phiên trao đổi HTTP phổ biến hiện nay?",
+        "answers": [
+          "TLS",
+          "ICMP",
+          "FTP",
+          "ARP"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Trong mô hình OSI, việc định tuyến IP thuộc lớp nào?",
+        "answers": [
+          "Application (lớp 7)",
+          "Physical (lớp 1)",
+          "Network (lớp 3)",
+          "Presentation (lớp 6)"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Nếu máy tính chỉ truy cập được trang bằng IP nhưng không bằng tên miền, bước kiểm tra liên quan nhất là gì?",
+        "answers": [
+          "Thay đổi độ phân giải màn hình",
+          "Tắt âm thanh",
+          "Thay bàn phím",
+          "Kiểm tra phân giải DNS"
+        ],
+        "correct": 3,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Mạng máy tính",
+    "topic": "[Demo] Địa chỉ IP và mạng con",
+    "title": "[Demo] IPv4 và chia mạng con",
+    "minutes": 25,
+    "questions": [
+      {
+        "question": "Một địa chỉ IPv4 có bao nhiêu bit?",
+        "answers": [
+          "64",
+          "32",
+          "128",
+          "16"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Địa chỉ nào thường được dùng để truy cập máy chủ loopback IPv4?",
+        "answers": [
+          "224.0.0.1",
+          "8.8.8.8",
+          "127.0.0.1",
+          "192.0.2.1"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Subnet mask 255.255.255.0 tương đương prefix nào?",
+        "answers": [
+          "/8",
+          "/24",
+          "/32",
+          "/16"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Mạng IPv4 /24 thông thường có bao nhiêu địa chỉ tổng cộng?",
+        "answers": [
+          "512",
+          "256",
+          "254",
+          "128"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Trong mạng /24 thông thường, bao nhiêu địa chỉ dùng được cho host nếu loại network và broadcast?",
+        "answers": [
+          "253",
+          "256",
+          "255",
+          "254"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Địa chỉ network của 192.168.1.45/24 là gì?",
+        "answers": [
+          "192.168.1.0",
+          "192.168.1.45",
+          "192.168.1.255",
+          "192.168.0.0"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Subnet 192.168.1.64/26 có địa chỉ broadcast nào?",
+        "answers": [
+          "192.168.1.127",
+          "192.168.1.64",
+          "192.168.1.126",
+          "192.168.1.255"
+        ],
+        "correct": 0,
+        "level": "kho"
+      },
+      {
+        "question": "Hai địa chỉ 192.168.1.10/26 và 192.168.1.70/26 có thuộc cùng subnet không?",
+        "answers": [
+          "Không thể xác định khi đã biết prefix",
+          "Không, thuộc hai subnet khác nhau",
+          "Có, cùng subnet /26",
+          "Có, vì cùng ba octet đầu"
+        ],
+        "correct": 1,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Cấu trúc dữ liệu và giải thuật",
+    "topic": "[Demo] Cấu trúc dữ liệu",
+    "title": "[Demo] Array, stack, queue và tree",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Stack tuân theo nguyên tắc nào?",
+        "answers": [
+          "Sắp xếp tăng dần",
+          "LIFO (vào sau ra trước)",
+          "FIFO (vào trước ra trước)",
+          "Truy cập theo thời gian ngẫu nhiên"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Queue thông thường tuân theo nguyên tắc nào?",
+        "answers": [
+          "FIFO (vào trước ra trước)",
+          "Luôn lấy số lớn nhất",
+          "Luôn lấy số nhỏ nhất",
+          "LIFO (vào sau ra trước)"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Phần tử không có cha trong cây có tên là gì?",
+        "answers": [
+          "Nút gốc",
+          "Nút lá",
+          "Đường đi",
+          "Cạnh"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Trong mảng có kích thước cố định với phần tử lưu liên tiếp, truy cập theo chỉ số hợp lệ có độ phức tạp nào?",
+        "answers": [
+          "O(1)",
+          "O(n²)",
+          "O(log n)",
+          "O(n)"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Cấu trúc nào phù hợp để mô phỏng nút Undo tuần tự?",
+        "answers": [
+          "Bảng băm không lưu thứ tự",
+          "Stack",
+          "Queue FIFO",
+          "Ma trận ảnh"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Với danh sách liên kết đơn đã biết nút đứng trước vị trí chèn, việc chèn một nút mất thời gian nào?",
+        "answers": [
+          "O(n²)",
+          "O(log n)",
+          "O(n log n)",
+          "O(1)"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Để duyệt đồ thị theo chiều rộng (BFS), cấu trúc bổ trợ thường dùng là gì?",
+        "answers": [
+          "Stack LIFO",
+          "Mảng đã sắp xếp bắt buộc",
+          "Cây tìm kiếm nhị phân bắt buộc",
+          "Queue"
+        ],
+        "correct": 3,
+        "level": "kho"
+      },
+      {
+        "question": "Cây nhị phân đầy đủ theo từng tầng có gốc ở tầng 0, chứa đủ các tầng 0 đến 3. Tổng số nút là bao nhiêu?",
+        "answers": [
+          "7",
+          "15",
+          "8",
+          "16"
+        ],
+        "correct": 1,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Cấu trúc dữ liệu và giải thuật",
+    "topic": "[Demo] Tìm kiếm và sắp xếp",
+    "title": "[Demo] Phân tích thuật toán cơ bản",
+    "minutes": 25,
+    "questions": [
+      {
+        "question": "Tìm kiếm tuyến tính duyệt dữ liệu theo cách nào?",
+        "answers": [
+          "Luôn chia đôi mảng",
+          "Kiểm tra từng phần tử cho tới khi tìm thấy hoặc hết danh sách",
+          "Chỉ kiểm tra phần tử cuối",
+          "Chỉ dùng trên đồ thị"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Muốn dùng binary search trên mảng tăng dần, điều kiện quan trọng là gì?",
+        "answers": [
+          "Mảng đã được sắp xếp",
+          "Mảng chứa toàn bộ giá trị bằng nhau",
+          "Mảng chỉ chứa số âm",
+          "Mảng phải có đúng 100 phần tử"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Ký hiệu Big-O thường mô tả điều gì?",
+        "answers": [
+          "Cận trên tiệm cận của mức tăng chi phí thuật toán",
+          "Tốc độ mạng tức thời",
+          "Dung lượng ổ cứng tối đa",
+          "Số dòng mã nguồn chính xác"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Độ phức tạp thời gian tệ nhất của tìm kiếm nhị phân là gì?",
+        "answers": [
+          "O(log n)",
+          "O(n!)",
+          "O(n log n)",
+          "O(n²)"
+        ],
+        "correct": 0,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Bubble sort cơ bản có độ phức tạp tệ nhất là gì?",
+        "answers": [
+          "O(log n)",
+          "O(n log n)",
+          "O(1)",
+          "O(n²)"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Merge sort trên mảng có độ phức tạp thời gian tệ nhất là gì?",
+        "answers": [
+          "O(1)",
+          "O(log n)",
+          "O(n log n)",
+          "O(n²)"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Hai vòng lặp lồng nhau, mỗi vòng chạy n lần và thân trong thực hiện O(1) công việc. Tổng độ phức tạp là gì?",
+        "answers": [
+          "O(log n)",
+          "O(n log n)",
+          "O(n²)",
+          "O(n)"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Quét một mảng một lần để tìm giá trị nhỏ nhất, chỉ lưu một biến min ngoài biến chỉ số. Bộ nhớ bổ sung là bao nhiêu?",
+        "answers": [
+          "O(n²)",
+          "O(log n)",
+          "O(1)",
+          "O(n)"
+        ],
+        "correct": 2,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Tiếng Anh chuyên ngành CNTT",
+    "topic": "[Demo] Từ vựng công nghệ",
+    "title": "[Demo] English for IT – Vocabulary",
+    "minutes": 15,
+    "questions": [
+      {
+        "question": "What does \"database\" mean in Vietnamese?",
+        "answers": [
+          "Cơ sở dữ liệu",
+          "Bàn phím",
+          "Màn hình",
+          "Trình duyệt"
+        ],
+        "correct": 0,
+        "level": "de"
+      },
+      {
+        "question": "Which word means \"mật khẩu\"?",
+        "answers": [
+          "Folder",
+          "Printer",
+          "Password",
+          "Username"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "What does \"network\" mean in computing?",
+        "answers": [
+          "Ổ đĩa",
+          "Hàm số",
+          "Mạng máy tính",
+          "Cửa sổ"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Choose the correct meaning of \"submit an exam\".",
+        "answers": [
+          "Tải trình duyệt",
+          "Nộp bài thi",
+          "Xóa tài khoản",
+          "Tắt máy chủ"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Which term describes a copy of data kept for recovery?",
+        "answers": [
+          "Browser",
+          "Header",
+          "Shortcut",
+          "Backup"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Which word means a person who uses a software system?",
+        "answers": [
+          "Server",
+          "User",
+          "Table",
+          "Packet"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Choose the closest meaning of \"The connection has been restored.\"",
+        "answers": [
+          "Mật khẩu đã hết hạn.",
+          "Kết nối đã được khôi phục.",
+          "Máy chủ chưa có dữ liệu.",
+          "Kết nối sẽ bị xóa."
+        ],
+        "correct": 1,
+        "level": "kho"
+      },
+      {
+        "question": "In software testing, a \"bug\" is most commonly what?",
+        "answers": [
+          "A valid login account",
+          "An error or defect in software",
+          "A backup copy",
+          "A hardware power cable"
+        ],
+        "correct": 1,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Tiếng Anh chuyên ngành CNTT",
+    "topic": "[Demo] Ngữ pháp và đọc hiểu",
+    "title": "[Demo] English for IT – Grammar & Context",
+    "minutes": 20,
+    "questions": [
+      {
+        "question": "Choose the correct sentence.",
+        "answers": [
+          "She use a computer every day.",
+          "She useds a computer every day.",
+          "She uses a computer every day.",
+          "She using a computer every day."
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Complete: The students ___ an online test now.",
+        "answers": [
+          "takes",
+          "are taking",
+          "has taken",
+          "is taking"
+        ],
+        "correct": 1,
+        "level": "de"
+      },
+      {
+        "question": "Complete: Yesterday, I ___ the application.",
+        "answers": [
+          "install",
+          "am installing yesterday",
+          "installs",
+          "installed"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Complete: You should ___ your work regularly.",
+        "answers": [
+          "to save",
+          "saved",
+          "saving",
+          "save"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Complete: If the server restarts, the connection ___ be interrupted.",
+        "answers": [
+          "was",
+          "may",
+          "is",
+          "has"
+        ],
+        "correct": 1,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Choose the correct passive form of \"The system stores the answers.\"",
+        "answers": [
+          "The answers is stored by the system.",
+          "The answers stored the system.",
+          "The answers are stored by the system.",
+          "The system are stored by the answers."
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Complete: The administrator has already ___ the new exam.",
+        "answers": [
+          "creates",
+          "create",
+          "created",
+          "creating"
+        ],
+        "correct": 2,
+        "level": "kho"
+      },
+      {
+        "question": "Read: \"Students may resume their exam after reconnecting, provided the deadline has not passed.\" When can they resume?",
+        "answers": [
+          "Only after the deadline.",
+          "After reconnecting before the deadline.",
+          "Only before the first login.",
+          "Never, even with a valid connection."
+        ],
+        "correct": 1,
+        "level": "kho"
+      }
+    ]
+  },
+  {
+    "subject": "Lập trình Web",
+    "topic": "[Demo] Trình diễn mất kết nối",
+    "title": "[Demo] Kiểm thử mất mạng và tự nộp sau 2 phút",
+    "minutes": 2,
+    "questions": [
+      {
+        "question": "Trình duyệt sử dụng LocalStorage để làm gì?",
+        "answers": [
+          "Bật nguồn MySQL",
+          "Xóa mạng Wi-Fi",
+          "Tăng RAM vật lý",
+          "Lưu dữ liệu cục bộ trên trình duyệt"
+        ],
+        "correct": 3,
+        "level": "de"
+      },
+      {
+        "question": "Khi máy chủ chưa nhận được đáp án và kết nối bị mất, website có thể làm gì để hỗ trợ người thi?",
+        "answers": [
+          "Tự động đặt lại thời gian thi",
+          "Tự động tăng điểm lên 10",
+          "Lưu tạm đáp án trên trình duyệt",
+          "Xóa toàn bộ câu hỏi"
+        ],
+        "correct": 2,
+        "level": "de"
+      },
+      {
+        "question": "Trong QuizLab, hạn nộp bài chính thức do đâu quyết định?",
+        "answers": [
+          "Đồng hồ do người dùng tùy chỉnh",
+          "Tên tài khoản",
+          "Tên trình duyệt",
+          "Máy chủ"
+        ],
+        "correct": 3,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Khi có mạng trở lại trước hạn, ứng dụng nên làm gì với đáp án chờ đồng bộ?",
+        "answers": [
+          "Xóa cố định mọi đáp án",
+          "Tự đổi lựa chọn của thí sinh",
+          "Gửi lại đáp án đang chờ tới máy chủ",
+          "Tạo tài khoản khác"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      },
+      {
+        "question": "Khi hết hạn, máy chủ QuizLab chấm những đáp án nào?",
+        "answers": [
+          "Đáp án của người thi khác",
+          "Đáp án ngẫu nhiên",
+          "Những đáp án máy chủ đã nhận hợp lệ",
+          "Tất cả đáp án chưa từng được gửi"
+        ],
+        "correct": 2,
+        "level": "trung_binh"
+      }
+    ]
+  }
+]

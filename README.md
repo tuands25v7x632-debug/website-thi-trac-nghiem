@@ -72,6 +72,24 @@ php artisan quiz:admin admin@example.test
 
 Lệnh cuối yêu cầu nhập mật khẩu quản trị vào terminal (không có mật khẩu mặc định). Thay email theo ý bạn. Seeder chỉ thêm 3 đề mẫu / 17 câu hỏi khi chưa có môn học; không tạo tài khoản cá nhân và không ghi đè dữ liệu sẵn có. Sinh viên tự đăng ký; admin đổi vai trò thành giáo viên ở trang Người dùng.
 
+### Bổ sung dữ liệu trình diễn (tùy chọn)
+
+Nếu muốn trình diễn đồ án với nhiều môn học và đề thi, chạy từ thư mục dự án:
+
+```powershell
+php artisan db:seed --class=DemoSeeder
+```
+
+Bộ demo chứa 6 môn CNTT, 13 chủ đề, 13 đề công khai, 101 câu hỏi và 404 phương án.
+12 đề thường có 8 câu (1,25 điểm/câu); đề **[Demo] Kiểm thử mất mạng và tự nộp sau 2 phút**
+có 5 câu (2 điểm/câu). Tất cả đề demo dùng thang 10 điểm.
+
+Seeder chỉ thêm bản ghi mới trong một transaction, dùng lại môn cùng tên, bỏ qua đề
+cùng tên trong chủ đề demo và không sửa dữ liệu, tài khoản hoặc lượt thi cũ. Chạy lại
+lệnh khi không đổi tên các đề/chủ đề demo sẽ không tạo trùng. Chỉ chạy một tiến trình
+nạp demo tại một thời điểm. Số môn thật sự thêm vào phụ thuộc môn đã có trong CSDL.
+Không cần migrate lại nếu đã hoàn tất migration trước đó. Tải lại trang chủ sau khi nạp.
+
 ## 3. Chạy website
 
 Terminal 1:

@@ -42,4 +42,4 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
-      - run: php artisan migrate --force && php artisan db:seed --force && php artisan exam:expire
+      - run: php artisan migrate --force && php artisan db:seed --force && php artisan db:seed --class=DemoSeeder --force && php artisan db:seed --class=DemoSeeder --force && php artisan exam:expire
