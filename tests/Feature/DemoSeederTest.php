@@ -47,10 +47,10 @@ class DemoSeederTest extends TestCase
             $this->assertEquals($original[$table], DB::table($table)->whereIn('id', $ids)->orderBy('id')->get()->all());
         }
 
-        $this->assertDatabaseHas('chu_de', ['mon_hoc_id' => $subjectId, 'ten_chu_de' => '[Demo] Truy vấn SQL']);
+        $this->assertDatabaseHas('chu_de', ['mon_hoc_id' => $subjectId, 'ten_chu_de' => 'Truy vấn SQL']);
 
         // Một đề đã đóng và sửa thời lượng phải được giữ nguyên khi nạp lại.
-        $demo = DB::table('de_thi')->where('tieu_de', 'like', '[Demo]%')->first();
+        $demo = DB::table('de_thi')->where('tieu_de', 'Trắc nghiệm truy vấn SQL')->first();
         DB::table('de_thi')->where('id', $demo->id)->update(['trang_thai' => 'dong', 'thoi_gian_phut' => 30]);
         $this->seed(DemoSeeder::class);
         foreach ($tables as $table) {
@@ -103,5 +103,56 @@ class DemoSeederTest extends TestCase
         $service->submit($attemptId, $user->id);
         $this->assertDatabaseHas('luot_thi', ['id' => $attemptId, 'trang_thai' => 'da_nop', 'tong_diem' => 10]);
         $this->get('/')->assertOk()->assertSee('Danh sách đề thi');
+    }
+
+    public function test_legacy_demo_labels_are_removed_without_recreating_exams_or_attempts(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $tables = ['mon_hoc', 'chu_de', 'de_thi', 'cau_hoi', 'dap_an', 'de_thi_cau_hoi'];
+        // Mô phỏng tên từ phiên bản trước, không thay đổi nội dung.
+        foreach (DB::table('chu_de')->get() as $row) {
+            DB::table('chu_de')->where('id', $row->id)->update(['ten_chu_de' => '[Demo] '.$row->ten_chu_de]);
+        }
+        foreach (DB::table('de_thi')->get() as $row) {
+            DB::table('de_thi')->where('id', $row->id)->update(['tieu_de' => '[Demo] '.$row->tieu_de]);
+        }
+
+        $exam = DB::table('de_thi')->where('thoi_gian_phut', 2)->first();
+        $user = User::create([
+            'ho_ten' => 'Sinh viên kiểm thử',
+            'email' => 'legacy@example.test',
+            'mat_khau' => Hash::make('test-password-123'),
+            'vai_tro' => 'sinh_vien',
+            'trang_thai' => 'hoat_dong',
+        ]);
+        $service = app(ExamService::class);
+        $attemptId = $service->start($user->id, $exam->id);
+        $service->submit($attemptId, $user->id);
+        DB::table('de_thi')->where('id', $exam->id)->update(['trang_thai' => 'dong']);
+        $tables = array_merge($tables, ['nguoi_dung', 'luot_thi', 'chi_tiet_bai_lam']);
+
+        $expected = [];
+        foreach ($tables as $table) {
+            $expected[$table] = DB::table($table)->orderBy('id')->get()->all();
+            foreach ($expected[$table] as $row) {
+                if ($table === 'chu_de') {
+                    $row->ten_chu_de = substr($row->ten_chu_de, 7);
+                } elseif ($table === 'de_thi') {
+                    $row->tieu_de = substr($row->tieu_de, 7);
+                }
+            }
+        }
+
+        $this->seed(DemoSeeder::class);
+        foreach ($tables as $table) {
+            $this->assertEquals($expected[$table], DB::table($table)->orderBy('id')->get()->all());
+        }
+        $this->seed(DemoSeeder::class);
+        $this->assertDatabaseCount('de_thi', 13);
+        $this->assertDatabaseCount('cau_hoi', 101);
+        $this->assertDatabaseCount('luot_thi', 1);
+        $this->assertSame(0, DB::table('de_thi')->where('tieu_de', 'like', '[Demo]%')->count());
+        $this->assertSame(0, DB::table('chu_de')->where('ten_chu_de', 'like', '[Demo]%')->count());
     }
 }

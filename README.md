@@ -81,12 +81,13 @@ php artisan db:seed --class=DemoSeeder
 ```
 
 Bộ demo chứa 6 môn CNTT, 13 chủ đề, 13 đề công khai, 101 câu hỏi và 404 phương án.
-12 đề thường có 8 câu (1,25 điểm/câu); đề **[Demo] Kiểm thử mất mạng và tự nộp sau 2 phút**
+12 đề thường có 8 câu (1,25 điểm/câu); đề **Kiểm thử mất mạng và tự nộp sau 2 phút**
 có 5 câu (2 điểm/câu). Tất cả đề demo dùng thang 10 điểm.
 
-Seeder chỉ thêm bản ghi mới trong một transaction, dùng lại môn cùng tên, bỏ qua đề
-cùng tên trong chủ đề demo và không sửa dữ liệu, tài khoản hoặc lượt thi cũ. Chạy lại
-lệnh khi không đổi tên các đề/chủ đề demo sẽ không tạo trùng. Chỉ chạy một tiến trình
+Seeder thêm bản ghi mới trong một transaction, dùng lại môn cùng tên và bỏ qua đề
+cùng tên trong chủ đề. Nếu đã nạp bộ dữ liệu phiên bản trước, lệnh bỏ tiền tố `[Demo]`
+khỏi tên 13 đề/chủ đề mẫu, giữ nguyên ID, nội dung, điểm, tài khoản và lịch sử thi.
+Chạy lại lệnh khi không đổi tên các đề/chủ đề mẫu sẽ không tạo trùng. Chỉ chạy một tiến trình
 nạp demo tại một thời điểm. Số môn thật sự thêm vào phụ thuộc môn đã có trong CSDL.
 Không cần migrate lại nếu đã hoàn tất migration trước đó. Tải lại trang chủ sau khi nạp.
 

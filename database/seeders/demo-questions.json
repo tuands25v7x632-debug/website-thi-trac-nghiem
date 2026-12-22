@@ -1,8 +1,8 @@
 [
   {
     "subject": "Cơ sở dữ liệu",
-    "topic": "[Demo] Truy vấn SQL",
-    "title": "[Demo] Trắc nghiệm truy vấn SQL",
+    "topic": "Truy vấn SQL",
+    "title": "Trắc nghiệm truy vấn SQL",
     "minutes": 20,
     "questions": [
       {
@@ -97,8 +97,8 @@
   },
   {
     "subject": "Cơ sở dữ liệu",
-    "topic": "[Demo] Thiết kế và giao dịch",
-    "title": "[Demo] Thiết kế CSDL quan hệ",
+    "topic": "Thiết kế và giao dịch",
+    "title": "Thiết kế CSDL quan hệ",
     "minutes": 25,
     "questions": [
       {
@@ -193,8 +193,8 @@
   },
   {
     "subject": "Lập trình Web",
-    "topic": "[Demo] HTML và CSS",
-    "title": "[Demo] HTML & CSS nền tảng",
+    "topic": "HTML và CSS",
+    "title": "HTML & CSS nền tảng",
     "minutes": 15,
     "questions": [
       {
@@ -289,8 +289,8 @@
   },
   {
     "subject": "Lập trình Web",
-    "topic": "[Demo] HTTP và Laravel",
-    "title": "[Demo] HTTP, PHP và mô hình MVC",
+    "topic": "HTTP và Laravel",
+    "title": "HTTP, PHP và mô hình MVC",
     "minutes": 20,
     "questions": [
       {
@@ -385,8 +385,8 @@
   },
   {
     "subject": "Lập trình Python",
-    "topic": "[Demo] Cú pháp và kiểu dữ liệu",
-    "title": "[Demo] Python cơ bản",
+    "topic": "Cú pháp và kiểu dữ liệu",
+    "title": "Python cơ bản",
     "minutes": 15,
     "questions": [
       {
@@ -481,8 +481,8 @@
   },
   {
     "subject": "Lập trình Python",
-    "topic": "[Demo] Hàm và cấu trúc dữ liệu",
-    "title": "[Demo] Hàm, dictionary và xử lý lỗi",
+    "topic": "Hàm và cấu trúc dữ liệu",
+    "title": "Hàm, dictionary và xử lý lỗi",
     "minutes": 20,
     "questions": [
       {
@@ -577,8 +577,8 @@
   },
   {
     "subject": "Mạng máy tính",
-    "topic": "[Demo] Mô hình mạng và giao thức",
-    "title": "[Demo] Kiến thức mạng máy tính",
+    "topic": "Mô hình mạng và giao thức",
+    "title": "Kiến thức mạng máy tính",
     "minutes": 20,
     "questions": [
       {
@@ -673,8 +673,8 @@
   },
   {
     "subject": "Mạng máy tính",
-    "topic": "[Demo] Địa chỉ IP và mạng con",
-    "title": "[Demo] IPv4 và chia mạng con",
+    "topic": "Địa chỉ IP và mạng con",
+    "title": "IPv4 và chia mạng con",
     "minutes": 25,
     "questions": [
       {
@@ -769,8 +769,8 @@
   },
   {
     "subject": "Cấu trúc dữ liệu và giải thuật",
-    "topic": "[Demo] Cấu trúc dữ liệu",
-    "title": "[Demo] Array, stack, queue và tree",
+    "topic": "Cấu trúc dữ liệu",
+    "title": "Array, stack, queue và tree",
     "minutes": 20,
     "questions": [
       {
@@ -865,8 +865,8 @@
   },
   {
     "subject": "Cấu trúc dữ liệu và giải thuật",
-    "topic": "[Demo] Tìm kiếm và sắp xếp",
-    "title": "[Demo] Phân tích thuật toán cơ bản",
+    "topic": "Tìm kiếm và sắp xếp",
+    "title": "Phân tích thuật toán cơ bản",
     "minutes": 25,
     "questions": [
       {
@@ -961,8 +961,8 @@
   },
   {
     "subject": "Tiếng Anh chuyên ngành CNTT",
-    "topic": "[Demo] Từ vựng công nghệ",
-    "title": "[Demo] English for IT – Vocabulary",
+    "topic": "Từ vựng công nghệ",
+    "title": "English for IT – Vocabulary",
     "minutes": 15,
     "questions": [
       {
@@ -1057,8 +1057,8 @@
   },
   {
     "subject": "Tiếng Anh chuyên ngành CNTT",
-    "topic": "[Demo] Ngữ pháp và đọc hiểu",
-    "title": "[Demo] English for IT – Grammar & Context",
+    "topic": "Ngữ pháp và đọc hiểu",
+    "title": "English for IT – Grammar & Context",
     "minutes": 20,
     "questions": [
       {
@@ -1153,8 +1153,8 @@
   },
   {
     "subject": "Lập trình Web",
-    "topic": "[Demo] Trình diễn mất kết nối",
-    "title": "[Demo] Kiểm thử mất mạng và tự nộp sau 2 phút",
+    "topic": "Trình diễn mất kết nối",
+    "title": "Kiểm thử mất mạng và tự nộp sau 2 phút",
     "minutes": 2,
     "questions": [
       {

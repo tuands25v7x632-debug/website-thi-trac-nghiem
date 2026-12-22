@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Dữ liệu trình diễn tùy chọn, chạy riêng với DatabaseSeeder.
- * Chỉ thêm dữ liệu, không cập nhật/xóa đề, tài khoản hay lịch sử thi hiện có.
+ * Chỉ thêm dữ liệu và bỏ tiền tố [Demo] của tên cũ; không xóa dữ liệu hay sửa kết quả thi.
  */
 class DemoSeeder extends Seeder
 {
@@ -22,7 +22,7 @@ class DemoSeeder extends Seeder
         );
 
         $created = DB::transaction(function () use ($exams) {
-            $counts = ['subjects' => 0, 'topics' => 0, 'exams' => 0, 'questions' => 0, 'skipped' => 0];
+            $counts = ['subjects' => 0, 'topics' => 0, 'exams' => 0, 'questions' => 0, 'skipped' => 0, 'renamedTopics' => 0, 'renamedExams' => 0];
 
             foreach ($exams as $data) {
                 $subjectId = DB::table('mon_hoc')->where('ten_mon', $data['subject'])->value('id');
@@ -31,25 +31,35 @@ class DemoSeeder extends Seeder
                     $counts['subjects']++;
                 }
 
-                $topicId = DB::table('chu_de')->where([
+                // Tương thích bộ dữ liệu cũ: chỉ đổi tên đúng các chủ đề
+                // và đề đã phát hành, giữ nguyên ID, trạng thái và lượt thi.
+                $counts['renamedTopics'] += DB::table('chu_de')->where([
+                    'mon_hoc_id' => $subjectId,
+                    'ten_chu_de' => '[Demo] '.$data['topic'],
+                ])->update(['ten_chu_de' => $data['topic']]);
+
+                $topicIds = DB::table('chu_de')->where([
                     'mon_hoc_id' => $subjectId,
                     'ten_chu_de' => $data['topic'],
-                ])->orderBy('id')->value('id');
+                ])->orderBy('id')->pluck('id');
 
-                if ($topicId === null) {
-                    $topicId = DB::table('chu_de')->insertGetId([
+                if ($topicIds->isEmpty()) {
+                    $topicIds->push(DB::table('chu_de')->insertGetId([
                         'mon_hoc_id' => $subjectId,
                         'ten_chu_de' => $data['topic'],
-                    ]);
+                    ]));
                     $counts['topics']++;
                 }
 
-                // Tên đề demo là định danh ổn định trong chủ đề. Không ghi đè,
-                // kể cả đề đã sửa, đóng hoặc có lượt thi.
-                if (DB::table('de_thi')->where([
-                    'chu_de_id' => $topicId,
-                    'tieu_de' => $data['title'],
-                ])->exists()) {
+                $counts['renamedExams'] += DB::table('de_thi')
+                    ->whereIn('chu_de_id', $topicIds)
+                    ->where('tieu_de', '[Demo] '.$data['title'])
+                    ->update(['tieu_de' => $data['title']]);
+
+                // Kiểm tra mọi chủ đề trùng tên để không tạo lại đề cũ.
+                // Nếu có hai chủ đề cùng tên, giữ nguyên ID của cả hai.
+                if (DB::table('de_thi')->whereIn('chu_de_id', $topicIds)
+                    ->where('tieu_de', $data['title'])->exists()) {
                     $counts['skipped']++;
                     continue;
                 }
@@ -60,7 +70,7 @@ class DemoSeeder extends Seeder
                 }
                 $score = count($questions) === 5 ? '2.00' : '1.25';
                 $examId = DB::table('de_thi')->insertGetId([
-                    'chu_de_id' => $topicId,
+                    'chu_de_id' => $topicIds->first(),
                     'tieu_de' => $data['title'],
                     'thoi_gian_phut' => $data['minutes'],
                     'trang_thai' => 'cong_khai',
@@ -78,7 +88,7 @@ class DemoSeeder extends Seeder
                     }
 
                     $questionId = DB::table('cau_hoi')->insertGetId([
-                        'chu_de_id' => $topicId,
+                        'chu_de_id' => $topicIds->first(),
                         'noi_dung' => $question['question'],
                         'muc_do' => $question['level'],
                     ]);
@@ -107,9 +117,13 @@ class DemoSeeder extends Seeder
         });
 
         $this->command?->info(sprintf(
-            'Demo: thêm %d môn, %d chủ đề, %d đề thi, %d câu hỏi; bỏ qua %d đề đã có.',
+            'Dữ liệu: thêm %d môn, %d chủ đề, %d đề thi, %d câu hỏi; bỏ qua %d đề đã có.',
             $created['subjects'], $created['topics'], $created['exams'],
             $created['questions'], $created['skipped']
+        ));
+        $this->command?->info(sprintf(
+            'Đã bỏ tiền tố cũ khỏi %d chủ đề và %d đề thi.',
+            $created['renamedTopics'], $created['renamedExams']
         ));
     }
 }
