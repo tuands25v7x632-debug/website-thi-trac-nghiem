@@ -1,0 +1,46 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{AuthController,StudentController,AdminController};
+Route::get('/',[StudentController::class,'index'])->name('home');
+Route::get('/de-thi/{exam}',[StudentController::class,'show'])->whereNumber('exam')->name('exam.show');
+Route::middleware('guest')->group(function(){
+ Route::get('/dang-nhap',[AuthController::class,'loginForm'])->name('login');
+ Route::post('/dang-nhap',[AuthController::class,'login'])->middleware('throttle:10,1')->name('login.post');
+ Route::get('/dang-ky',[AuthController::class,'registerForm'])->name('register');
+ Route::post('/dang-ky',[AuthController::class,'register'])->middleware('throttle:6,1')->name('register.post');
+});
+Route::middleware('auth')->post('/dang-xuat',[AuthController::class,'logout'])->name('logout');
+Route::middleware(['auth','active'])->group(function(){
+ Route::get('/tai-khoan',[AuthController::class,'profile'])->name('profile');
+ Route::post('/tai-khoan',[AuthController::class,'updateProfile'])->name('profile.update');
+ Route::get('/lich-su',[StudentController::class,'history'])->name('history');
+ Route::post('/de-thi/{exam}/bat-dau',[StudentController::class,'start'])->whereNumber('exam')->name('exam.start');
+ Route::get('/luot-thi/{id}',[StudentController::class,'attempt'])->whereNumber('id')->name('attempt.show');
+ Route::post('/luot-thi/{id}/dap-an',[StudentController::class,'save'])->whereNumber('id')->name('attempt.save');
+ Route::post('/luot-thi/{id}/heartbeat',[StudentController::class,'heartbeat'])->whereNumber('id')->name('attempt.heartbeat');
+ Route::post('/luot-thi/{id}/ket-noi-lai',[StudentController::class,'reconnect'])->whereNumber('id')->name('attempt.reconnect');
+ Route::post('/luot-thi/{id}/nop-bai',[StudentController::class,'submit'])->whereNumber('id')->name('attempt.submit');
+ Route::get('/luot-thi/{id}/ket-qua',[StudentController::class,'result'])->whereNumber('id')->name('attempt.result');
+ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function(){
+  Route::get('/',[AdminController::class,'dashboard'])->name('dashboard');
+  Route::get('/mon-chu-de',[AdminController::class,'subjects'])->name('subjects');
+  Route::post('/mon-hoc/{id?}',[AdminController::class,'saveSubject'])->whereNumber('id')->name('subject.save');
+  Route::delete('/mon-hoc/{id}',[AdminController::class,'deleteSubject'])->whereNumber('id')->name('subject.delete');
+  Route::post('/chu-de/{id?}',[AdminController::class,'saveTopic'])->whereNumber('id')->name('topic.save');
+  Route::delete('/chu-de/{id}',[AdminController::class,'deleteTopic'])->whereNumber('id')->name('topic.delete');
+  Route::get('/cau-hoi',[AdminController::class,'questions'])->name('questions');
+  Route::get('/cau-hoi/form/{id?}',[AdminController::class,'questionForm'])->whereNumber('id')->name('question.form');
+  Route::post('/cau-hoi/{id?}',[AdminController::class,'saveQuestion'])->whereNumber('id')->name('question.save');
+  Route::delete('/cau-hoi/{id}',[AdminController::class,'deleteQuestion'])->whereNumber('id')->name('question.delete');
+  Route::get('/de-thi',[AdminController::class,'exams'])->name('exams');
+  Route::get('/de-thi/form/{id?}',[AdminController::class,'examForm'])->whereNumber('id')->name('exam.form');
+  Route::post('/de-thi/{id?}',[AdminController::class,'saveExam'])->whereNumber('id')->name('exam.save');
+  Route::post('/de-thi/{id}/trang-thai',[AdminController::class,'toggleExam'])->whereNumber('id')->name('exam.toggle');
+  Route::delete('/de-thi/{id}',[AdminController::class,'deleteExam'])->whereNumber('id')->name('exam.delete');
+  Route::get('/tai-khoan',[AdminController::class,'users'])->name('users');
+  Route::post('/tai-khoan/{id}',[AdminController::class,'updateUser'])->whereNumber('id')->name('user.update');
+  Route::get('/luot-thi',[AdminController::class,'attempts'])->name('attempts');
+  Route::post('/luot-thi/{id}/gia-han',[AdminController::class,'extendAttempt'])->whereNumber('id')->name('attempt.extend');
+  Route::get('/luot-thi/{id}',[AdminController::class,'attemptDetail'])->whereNumber('id')->name('attempt.detail');
+ });
+});

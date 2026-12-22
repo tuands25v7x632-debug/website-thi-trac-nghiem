@@ -1,0 +1,7 @@
+@extends('layout')
+@section('title','Ngân hàng câu hỏi')
+@section('content')
+<div class="section-heading"><h1>Ngân hàng câu hỏi</h1><a class="btn btn-primary" href="{{ route('admin.question.form') }}">+ Thêm câu hỏi</a></div>
+<form class="panel inline-form" method="GET"><input class="form-control" aria-label="Tìm câu hỏi" name="q" value="{{ request('q') }}" placeholder="Tìm nội dung câu hỏi"><select class="form-select" name="topic" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>@foreach($topics as $t)<option value="{{ $t->id }}" @selected((string)request('topic')===(string)$t->id)>{{ $t->ten_chu_de }}</option>@endforeach</select><button class="btn btn-primary">Tìm</button></form>
+<div class="panel table-wrap mt-3"><table class="table"><thead><tr><th>Nội dung</th><th>Chủ đề</th><th>Mức độ</th><th>Thao tác</th></tr></thead><tbody>@forelse($questions as $q)<tr><td>{{ \Illuminate\Support\Str::limit($q->noi_dung,120) }}</td><td>{{ $q->ten_chu_de }}</td><td>{{ ['de'=>'Dễ','trung_binh'=>'Trung bình','kho'=>'Khó'][$q->muc_do] }}</td><td><div class="actions"><a class="btn btn-outline-primary btn-sm" href="{{ route('admin.question.form',$q->id) }}">Xem/Sửa</a><form method="POST" action="{{ route('admin.question.delete',$q->id) }}" data-confirm="Xóa câu hỏi này?">@csrf @method('DELETE')<button class="btn btn-outline-danger btn-sm">Xóa</button></form></div></td></tr>@empty<tr><td colspan="4">Chưa có câu hỏi.</td></tr>@endforelse</tbody></table>{{ $questions->links() }}</div>
+@endsection

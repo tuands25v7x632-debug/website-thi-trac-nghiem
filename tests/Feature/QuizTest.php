@@ -1,0 +1,98 @@
+<?php
+namespace Tests\Feature;
+use Tests\TestCase;
+use App\Models\User;
+use App\Services\ExamService;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+class QuizTest extends TestCase {
+ use RefreshDatabase;
+ private function user(string $role='sinh_vien'):User{
+  return User::create(['ho_ten'=>'Kiểm thử','email'=>uniqid('test').'@example.test','mat_khau'=>Hash::make('password123'),'vai_tro'=>$role,'trang_thai'=>'hoat_dong']);
+ }
+ private function exam():int{$this->seed(DatabaseSeeder::class);return (int)DB::table('de_thi')->value('id');}
+ private function start(User $u,int $exam):int{return app(ExamService::class)->start($u->id,$exam);}
+ private function question(int $exam):int{return (int)DB::table('de_thi_cau_hoi')->where('de_thi_id',$exam)->orderBy('thu_tu')->value('cau_hoi_id');}
+ private function correct(int $q):int{return (int)DB::table('dap_an')->where('cau_hoi_id',$q)->where('la_dap_an_dung',true)->value('id');}
+ private function payload(int $q,?int $a,int $v=0,string $token='token-1'):array{return ['cau_hoi_id'=>$q,'dap_an_id'=>$a,'version'=>$v,'token'=>$token];}
+ public function test_home_and_login_pages_render():void{
+  $this->exam();$this->get('/')->assertOk()->assertSee('Danh sách đề thi');$this->get('/dang-nhap')->assertOk();$this->get('/dang-ky')->assertOk();
+ }
+ public function test_registration_hashes_password_and_assigns_student():void{
+  $this->post('/dang-ky',['ho_ten'=>'Người học','email'=>'student@example.test','password'=>'pass123456','password_confirmation'=>'pass123456','vai_tro'=>'admin'])->assertRedirect('/');
+  $u=User::where('email','student@example.test')->first();$this->assertSame('sinh_vien',$u->vai_tro);$this->assertTrue(Hash::check('pass123456',$u->mat_khau));
+ }
+ public function test_login_works_with_custom_password_column():void{
+  $u=$this->user();$this->post('/dang-nhap',['email'=>$u->email,'password'=>'password123'])->assertRedirect('/');$this->assertAuthenticatedAs($u);
+ }
+ public function test_teacher_can_manage_but_cannot_change_users():void{
+  $teacher=$this->user('giao_vien');$student=$this->user();
+  $this->actingAs($teacher)->get('/admin')->assertOk();
+  $this->actingAs($teacher)->get('/admin/tai-khoan')->assertForbidden();
+  $this->actingAs($teacher)->post('/admin/tai-khoan/'.$student->id,['vai_tro'=>'admin','trang_thai'=>'hoat_dong'])->assertForbidden();
+  $this->actingAs($student)->get('/admin')->assertForbidden();
+ }
+ public function test_locked_account_cannot_access_existing_session():void{
+  $u=$this->user();$u->update(['trang_thai'=>'khoa']);$this->actingAs($u)->get('/lich-su')->assertRedirect('/dang-nhap');
+ }
+ public function test_start_resume_and_grade():void{
+  $e=$this->exam();$u=$this->user();$a=$this->start($u,$e);
+  $this->assertSame($a,$this->start($u,$e));$this->assertDatabaseCount('luot_thi',1);
+  $q=$this->question($e);$d=$this->correct($q);
+  $this->actingAs($u)->get("/luot-thi/$a")->assertOk()->assertDontSee('la_dap_an_dung');
+  $this->postJson("/luot-thi/$a/dap-an",$this->payload($q,$d))->assertOk()->assertJsonPath('version',1);
+  $this->postJson("/luot-thi/$a/dap-an",$this->payload($q,$d))->assertOk()->assertJsonPath('version',1);
+  $this->postJson("/luot-thi/$a/nop-bai")->assertOk();
+  $this->postJson("/luot-thi/$a/nop-bai")->assertOk();
+  $result=DB::table('luot_thi')->find($a);$this->assertSame('da_nop',$result->trang_thai);$this->assertEquals(1,(float)$result->tong_diem);
+  $this->get("/luot-thi/$a/ket-qua")->assertOk();
+ }
+ public function test_saved_answer_survives_disconnect_and_reload():void{
+  $e=$this->exam();$u=$this->user();$a=$this->start($u,$e);$q=$this->question($e);$d=$this->correct($q);$original=DB::table('luot_thi')->find($a)->han_nop_luc;
+  $this->actingAs($u)->postJson("/luot-thi/$a/dap-an",$this->payload($q,$d))->assertOk();
+  $this->postJson("/luot-thi/$a/ket-noi-lai")->assertOk()->assertJsonPath('closed',false);
+  $this->get("/luot-thi/$a")->assertOk()->assertSee('data-answer="'.$d.'"',false);
+  $row=DB::table('luot_thi')->find($a);$this->assertSame($original,$row->han_nop_luc);$this->assertEquals(1,$row->so_lan_mat_ket_noi);
+ }
+ public function test_invalid_answer_and_other_user_are_rejected():void{
+  $e=$this->exam();$u=$this->user();$other=$this->user();$a=$this->start($u,$e);$q=$this->question($e);
+  $invalid=(int)DB::table('dap_an')->where('cau_hoi_id','<>',$q)->value('id');
+  $this->actingAs($u)->postJson("/luot-thi/$a/dap-an",$this->payload($q,$invalid))->assertUnprocessable();
+  $this->actingAs($other)->postJson("/luot-thi/$a/dap-an",$this->payload($q,$this->correct($q)))->assertNotFound();
+  $this->get("/luot-thi/$a")->assertNotFound();
+ }
+ public function test_revision_conflict_does_not_overwrite_newer_answer():void{
+  $e=$this->exam();$u=$this->user();$a=$this->start($u,$e);$q=$this->question($e);$d=$this->correct($q);
+  $this->actingAs($u)->postJson("/luot-thi/$a/dap-an",$this->payload($q,$d))->assertOk();
+  $this->postJson("/luot-thi/$a/dap-an",$this->payload($q,null,0,'other'))->assertConflict()->assertJsonPath('conflict',true);
+  $this->assertDatabaseHas('chi_tiet_bai_lam',['luot_thi_id'=>$a,'cau_hoi_id'=>$q,'dap_an_id'=>$d]);
+ }
+ public function test_expired_attempt_rejects_late_answer_and_grades_existing():void{
+  $e=$this->exam();$u=$this->user();$a=$this->start($u,$e);$q=$this->question($e);$d=$this->correct($q);
+  $this->actingAs($u)->postJson("/luot-thi/$a/dap-an",$this->payload($q,$d))->assertOk();
+  DB::table('luot_thi')->where('id',$a)->update(['han_nop_luc'=>now()->subSecond()]);
+  $this->postJson("/luot-thi/$a/dap-an",$this->payload($q,null,1,'late'))->assertConflict()->assertJsonPath('closed',true);
+  $this->assertDatabaseHas('luot_thi',['id'=>$a,'trang_thai'=>'het_gio','tong_diem'=>1]);
+ }
+ public function test_teacher_extension_is_respected_by_server_and_scheduler():void{
+  $e=$this->exam();$u=$this->user();$teacher=$this->user('giao_vien');$a=$this->start($u,$e);
+  $this->actingAs($teacher)->post("/admin/luot-thi/$a/gia-han",['gia_han_phut'=>10])->assertRedirect();
+  DB::table('luot_thi')->where('id',$a)->update(['han_nop_luc'=>now()->subMinute()]);
+  $this->assertSame(0,app(ExamService::class)->expireDue());
+  $this->actingAs($u)->postJson("/luot-thi/$a/heartbeat")->assertOk()->assertJsonPath('closed',false);
+  DB::table('luot_thi')->where('id',$a)->update(['han_nop_luc'=>now()->subMinutes(11)]);
+  $this->assertSame(1,app(ExamService::class)->expireDue());
+  $this->assertDatabaseHas('luot_thi',['id'=>$a,'trang_thai'=>'het_gio']);
+ }
+ public function test_exam_with_attempt_cannot_be_deleted():void{
+  $e=$this->exam();$a=$this->start($this->user(),$e);
+  $this->actingAs($this->user('admin'))->delete("/admin/de-thi/$e")->assertSessionHasErrors('form');
+  $this->assertDatabaseHas('luot_thi',['id'=>$a]);
+ }
+ public function test_admin_views_render():void{
+  $e=$this->exam();$this->actingAs($this->user('admin'));
+  foreach(['/admin','/admin/mon-chu-de','/admin/cau-hoi','/admin/cau-hoi/form','/admin/de-thi','/admin/de-thi/form','/admin/tai-khoan','/admin/luot-thi'] as $url)$this->get($url)->assertOk();
+ }
+}

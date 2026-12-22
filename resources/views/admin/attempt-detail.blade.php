@@ -1,0 +1,6 @@
+@extends('layout')
+@section('title','Chi tiết lượt thi')
+@section('content')
+<a class="back" href="{{ route('admin.attempts') }}">← Lượt thi và thống kê</a><div class="panel"><h1>{{ $a->tieu_de }}</h1><p>{{ $a->ho_ten }} · Lượt thi #{{ $a->id }}</p><p>Trạng thái: {{ ['dang_lam'=>'Đang thi','da_nop'=>'Đã nộp','het_gio'=>'Hết giờ'][$a->trang_thai] }}</p><p>Điểm: {{ $a->trang_thai==='dang_lam'?'—':$a->tong_diem }} · Kết nối lại ghi nhận: {{ $a->so_lan_mat_ket_noi }}</p><p>Hạn nộp (giờ VN): {{ $deadline->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s') }} · Đã gia hạn {{ $a->gia_han_phut }} phút.</p>@if($a->trang_thai==='dang_lam')<form class="inline-form" method="POST" action="{{ route('admin.attempt.extend',$a->id) }}" data-confirm="Gia hạn thêm thời gian cho lượt thi này?">@csrf<input class="form-control" type="number" min="1" max="120" required name="gia_han_phut" aria-label="Phút gia hạn" placeholder="Số phút"><button class="btn btn-primary">Gia hạn</button></form>@endif</div>
+<div class="panel table-wrap mt-3"><table class="table"><thead><tr><th>Câu hỏi</th><th>Đáp án đã chọn</th><th>Điểm</th></tr></thead><tbody>@foreach($rows as $q)<tr><td>{{ $q->noi_dung }}</td><td>{{ $q->da_chon??'Chưa trả lời' }}</td><td>{{ $a->trang_thai==='dang_lam'?'—':$q->diem_dat_duoc }}</td></tr>@endforeach</tbody></table></div>
+@endsection
