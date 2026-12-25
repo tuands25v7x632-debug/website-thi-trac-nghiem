@@ -132,9 +132,15 @@ class AdminController {
  public function users(Request $r){
   abort_unless($r->user()->isAdmin(),403);
   $f=$r->validate(['q'=>'nullable|string|max:100']);
-  $q=DB::table('nguoi_dung')->select('id','ho_ten','email','vai_tro','trang_thai');
+  $q=DB::table('nguoi_dung')->select('id','ho_ten','email','vai_tro','trang_thai')
+   ->selectSub(DB::table('luot_thi')->selectRaw('1')->whereColumn('nguoi_dung_id','nguoi_dung.id')->limit(1),'co_luot_thi');
   if(!empty($f['q']))$q->where(function($x)use($f){$x->where('ho_ten','like','%'.$f['q'].'%')->orWhere('email','like','%'.$f['q'].'%');});
-  $users=$q->orderByDesc('id')->paginate(15)->withQueryString();return view('admin.users',compact('users'));
+  $users=$q->orderByDesc('id')->paginate(15)->withQueryString();
+  if($users->currentPage()>$users->lastPage()){
+   $r->session()->keep('success');
+   return redirect()->to($users->url($users->lastPage()));
+  }
+  return view('admin.users',compact('users'));
  }
  public function updateUser(Request $r,int $id){
   abort_unless($r->user()->isAdmin(),403);
@@ -142,6 +148,24 @@ class AdminController {
   if($id===(int)$r->user()->id)$this->fail('Không thay đổi quyền hoặc khóa tài khoản đang đăng nhập.');
   abort_unless(DB::table('nguoi_dung')->where('id',$id)->exists(),404);
   DB::table('nguoi_dung')->where('id',$id)->update($data);return back()->with('success','Đã cập nhật quyền và trạng thái.');
+ }
+ public function deleteUser(Request $r,int $id){
+  abort_unless($r->user()->isAdmin(),403);
+  $adminId=(int)$r->user()->id;
+  if($id===$adminId)$this->fail('Bạn không thể xóa tài khoản đang đăng nhập.');
+  DB::transaction(function() use ($adminId,$id){
+   // Khóa cả hai tài khoản theo cùng thứ tự nếu hai quản trị viên thao tác đồng thời.
+   $accounts=DB::table('nguoi_dung')->whereIn('id',[$adminId,$id])->orderBy('id')
+    ->lockForUpdate()->get(['id','vai_tro','trang_thai'])->keyBy('id');
+   $admin=$accounts->get($adminId);
+   abort_unless($admin && $admin->vai_tro==='admin' && $admin->trang_thai==='hoat_dong',403);
+   abort_unless($accounts->has($id),404);
+   if(DB::table('luot_thi')->where('nguoi_dung_id',$id)->exists()){
+    $this->fail('Tài khoản đã có lượt thi. Để ngừng cho phép đăng nhập, chọn “Bị khóa” rồi bấm “Lưu”.');
+   }
+   DB::table('nguoi_dung')->where('id',$id)->delete();
+  },3);
+  return back()->with('success','Đã xóa tài khoản.');
  }
  public function attempts(Request $r,ExamService $service){
   $service->expireDue();

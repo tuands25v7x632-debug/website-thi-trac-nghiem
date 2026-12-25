@@ -91,6 +91,43 @@ class QuizTest extends TestCase {
   $this->actingAs($this->user('admin'))->delete("/admin/de-thi/$e")->assertSessionHasErrors('form');
   $this->assertDatabaseHas('luot_thi',['id'=>$a]);
  }
+ public function test_admin_can_confirm_and_delete_an_unused_account():void{
+  $admin=$this->user('admin');$target=$this->user('giao_vien');
+  $list=route('admin.users',['q'=>$target->email]);
+  $this->actingAs($admin)->get($list)->assertOk()
+   ->assertSee('data-confirm="Xóa vĩnh viễn tài khoản',false)
+   ->assertSee('name="_method" value="DELETE"',false)
+   ->assertSee('form="update-user-'.$target->id.'"',false);
+  $this->from($list)->post(route('admin.user.delete',$target->id),['_method'=>'DELETE'])
+   ->assertRedirect($list)->assertSessionHas('success');
+  $this->assertDatabaseMissing('nguoi_dung',['id'=>$target->id]);
+  $this->assertDatabaseHas('nguoi_dung',['id'=>$admin->id]);
+  $this->delete(route('admin.user.delete',$target->id))->assertNotFound();
+ }
+ public function test_admin_cannot_delete_self_and_non_admins_cannot_delete_users():void{
+  $admin=$this->user('admin');$student=$this->user();$teacher=$this->user('giao_vien');
+  $url=route('admin.user.delete',$student->id);
+  $this->delete($url)->assertRedirect(route('login'));
+  $this->actingAs($teacher)->delete($url)->assertForbidden();
+  $this->actingAs($student)->delete(route('admin.user.delete',$teacher->id))->assertForbidden();
+  $this->actingAs($admin)->get('/admin/tai-khoan')
+   ->assertDontSee('action="'.route('admin.user.delete',$admin->id).'"',false);
+  $this->delete(route('admin.user.delete',$admin->id))->assertSessionHasErrors('form');
+  $this->assertDatabaseCount('nguoi_dung',3);
+ }
+ public function test_attempts_block_deletion_before_and_after_submission():void{
+  $admin=$this->user('admin');$student=$this->user();
+  $attempt=$this->start($student,$this->exam());
+  $url=route('admin.user.delete',$student->id);
+  $this->actingAs($admin)->get('/admin/tai-khoan')->assertOk()
+   ->assertSee('Đã có lượt thi')->assertDontSee('value="DELETE"',false);
+  $this->delete($url)->assertSessionHasErrors('form');
+  app(ExamService::class)->submit($attempt,$student->id);
+  $this->delete($url)->assertSessionHasErrors('form');
+  $this->assertDatabaseHas('nguoi_dung',['id'=>$student->id]);
+  $this->assertDatabaseHas('luot_thi',['id'=>$attempt,'trang_thai'=>'da_nop']);
+  $this->assertDatabaseHas('chi_tiet_bai_lam',['luot_thi_id'=>$attempt]);
+ }
  public function test_admin_views_render():void{
   $e=$this->exam();$this->actingAs($this->user('admin'));
   foreach(['/admin','/admin/mon-chu-de','/admin/cau-hoi','/admin/cau-hoi/form','/admin/de-thi','/admin/de-thi/form','/admin/tai-khoan','/admin/luot-thi'] as $url)$this->get($url)->assertOk();

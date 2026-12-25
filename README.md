@@ -6,7 +6,7 @@
 
 - Sinh viên: đăng ký, đăng nhập, đổi thông tin/mật khẩu, tìm đề theo môn/chủ đề, làm bài có đồng hồ, chọn đáp án, tự động lưu, nộp bài, chấm điểm, lịch sử và kết quả.
 - Giáo viên: quản lý môn/chủ đề, ngân hàng câu hỏi, đề thi, điểm, thống kê và gia hạn lượt đang làm. CSDL không có giáo viên_id nên giáo viên quản lý chung ngân hàng nội dung; không quản lý quyền tài khoản.
-- Admin: có toàn bộ quyền giáo viên, thêm quản lý vai trò và khóa/mở tài khoản.
+- Admin: có toàn bộ quyền giáo viên, thêm quản lý vai trò và khóa/mở tài khoản. Trong **Quản trị → Người dùng**, bấm **Xóa** và xác nhận để xóa vĩnh viễn tài khoản chưa có lượt thi. Không thể tự xóa tài khoản đang đăng nhập. Với tài khoản đã có lượt thi, kể cả bài đang làm, chọn **Bị khóa** rồi bấm **Lưu** để chặn đăng nhập và giữ lịch sử.
 - Mất mạng: lưu tạm các đáp án chưa đồng bộ trong LocalStorage theo tài khoản và lượt thi, tự gửi lại khi mạng phục hồi. Hạn gốc và số phút gia hạn lưu riêng trên máy chủ. Heartbeat khoảng 20 giây khi trang hoạt động; bộ đếm kết nối lại không phải số lần mất mạng chính xác tuyệt đối. Nếu đã hết hạn, chỉ chấm đáp án máy chủ đã nhận.
 
 ## 1. Chuẩn bị trên Windows

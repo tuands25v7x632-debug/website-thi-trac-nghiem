@@ -39,6 +39,7 @@ Route::middleware(['auth','active'])->group(function(){
   Route::delete('/de-thi/{id}',[AdminController::class,'deleteExam'])->whereNumber('id')->name('exam.delete');
   Route::get('/tai-khoan',[AdminController::class,'users'])->name('users');
   Route::post('/tai-khoan/{id}',[AdminController::class,'updateUser'])->whereNumber('id')->name('user.update');
+  Route::delete('/tai-khoan/{id}',[AdminController::class,'deleteUser'])->whereNumber('id')->name('user.delete');
   Route::get('/luot-thi',[AdminController::class,'attempts'])->name('attempts');
   Route::post('/luot-thi/{id}/gia-han',[AdminController::class,'extendAttempt'])->whereNumber('id')->name('attempt.extend');
   Route::get('/luot-thi/{id}',[AdminController::class,'attemptDetail'])->whereNumber('id')->name('attempt.detail');
