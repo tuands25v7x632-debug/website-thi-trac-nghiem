@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Services\ExamService;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -9,7 +10,7 @@ class AdminController {
  private function fail(string $message):never{throw ValidationException::withMessages(['form'=>$message]);}
  public function dashboard(ExamService $service){
   $service->expireDue();
-  $stats=['users'=>DB::table('nguoi_dung')->where('vai_tro','sinh_vien')->count(),'exams'=>DB::table('de_thi')->count(),'attempts'=>DB::table('luot_thi')->count(),'questions'=>DB::table('cau_hoi')->count()];
+  $stats=['users'=>User::where('vai_tro','sinh_vien')->count(),'exams'=>DB::table('de_thi')->count(),'attempts'=>DB::table('luot_thi')->count(),'questions'=>DB::table('cau_hoi')->count()];
   $recent=DB::table('luot_thi as l')->join('nguoi_dung as u','u.id','=','l.nguoi_dung_id')->join('de_thi as d','d.id','=','l.de_thi_id')->select('l.*','u.ho_ten','d.tieu_de')->orderByDesc('l.id')->limit(8)->get();
   $byExam=DB::table('de_thi as d')->leftJoin('luot_thi as l',function($j){$j->on('l.de_thi_id','=','d.id')->where('l.trang_thai','<>','dang_lam');})->groupBy('d.id','d.tieu_de')->select('d.id','d.tieu_de')->selectRaw('COUNT(l.id) AS total, AVG(l.tong_diem) AS avg_score')->orderByDesc('total')->limit(8)->get();
   return view('admin.dashboard',compact('stats','recent','byExam'));
@@ -131,41 +132,61 @@ class AdminController {
  }
  public function users(Request $r){
   abort_unless($r->user()->isAdmin(),403);
-  $f=$r->validate(['q'=>'nullable|string|max:100']);
-  $q=DB::table('nguoi_dung')->select('id','ho_ten','email','vai_tro','trang_thai')
-   ->selectSub(DB::table('luot_thi')->selectRaw('1')->whereColumn('nguoi_dung_id','nguoi_dung.id')->limit(1),'co_luot_thi');
+  $f=$r->validate(['q'=>'nullable|string|max:100','deleted'=>'sometimes|boolean']);
+  $deleted=$r->boolean('deleted');
+  $q=User::query()->select('id','ho_ten','email','vai_tro','trang_thai','deleted_at');
+  if($deleted){
+   $q->onlyTrashed();
+  }else{
+   $q->selectSub(DB::table('luot_thi')->selectRaw('1')->whereColumn('nguoi_dung_id','nguoi_dung.id')
+    ->where('trang_thai','dang_lam')->limit(1),'dang_thi');
+  }
   if(!empty($f['q']))$q->where(function($x)use($f){$x->where('ho_ten','like','%'.$f['q'].'%')->orWhere('email','like','%'.$f['q'].'%');});
   $users=$q->orderByDesc('id')->paginate(15)->withQueryString();
   if($users->currentPage()>$users->lastPage()){
    $r->session()->keep('success');
    return redirect()->to($users->url($users->lastPage()));
   }
-  return view('admin.users',compact('users'));
+  return view('admin.users',compact('users','deleted'));
  }
  public function updateUser(Request $r,int $id){
   abort_unless($r->user()->isAdmin(),403);
   $data=$r->validate(['vai_tro'=>'required|in:sinh_vien,giao_vien,admin','trang_thai'=>'required|in:hoat_dong,khoa']);
   if($id===(int)$r->user()->id)$this->fail('Không thay đổi quyền hoặc khóa tài khoản đang đăng nhập.');
-  abort_unless(DB::table('nguoi_dung')->where('id',$id)->exists(),404);
-  DB::table('nguoi_dung')->where('id',$id)->update($data);return back()->with('success','Đã cập nhật quyền và trạng thái.');
+  $target=User::findOrFail($id);
+  User::whereKey($target->id)->update($data);
+  return back()->with('success','Đã cập nhật quyền và trạng thái.');
  }
+
  public function deleteUser(Request $r,int $id){
+  $this->changeDeletionState($r,$id,false);
+  return back()->with('success','Đã chuyển tài khoản vào mục Đã xóa. Lịch sử thi và điểm số vẫn được giữ lại.');
+ }
+
+ public function restoreUser(Request $r,int $id){
+  $this->changeDeletionState($r,$id,true);
+  return back()->with('success','Đã khôi phục tài khoản với vai trò và trạng thái cũ.');
+ }
+
+ private function changeDeletionState(Request $r,int $id,bool $restore):void{
   abort_unless($r->user()->isAdmin(),403);
   $adminId=(int)$r->user()->id;
-  if($id===$adminId)$this->fail('Bạn không thể xóa tài khoản đang đăng nhập.');
-  DB::transaction(function() use ($adminId,$id){
-   // Khóa cả hai tài khoản theo cùng thứ tự nếu hai quản trị viên thao tác đồng thời.
-   $accounts=DB::table('nguoi_dung')->whereIn('id',[$adminId,$id])->orderBy('id')
-    ->lockForUpdate()->get(['id','vai_tro','trang_thai'])->keyBy('id');
+  if($id===$adminId)$this->fail('Bạn không thể xóa hoặc khôi phục tài khoản đang đăng nhập.');
+  DB::transaction(function() use ($adminId,$id,$restore){
+   // Khóa theo cùng thứ tự, kể cả khi hai quản trị viên thao tác đồng thời.
+   $accounts=User::withTrashed()->whereIn('id',[$adminId,$id])->orderBy('id')
+    ->lockForUpdate()->get()->keyBy('id');
    $admin=$accounts->get($adminId);
-   abort_unless($admin && $admin->vai_tro==='admin' && $admin->trang_thai==='hoat_dong',403);
-   abort_unless($accounts->has($id),404);
-   if(DB::table('luot_thi')->where('nguoi_dung_id',$id)->exists()){
-    $this->fail('Tài khoản đã có lượt thi. Để ngừng cho phép đăng nhập, chọn “Bị khóa” rồi bấm “Lưu”.');
+   abort_unless($admin && !$admin->trashed() && $admin->isAdmin() && $admin->trang_thai==='hoat_dong',403);
+   $target=$accounts->get($id);
+   abort_unless($target && $target->trashed()===$restore,404);
+   if($restore){
+    $target->restore();
+   }else{
+    $target->increment('phien_dang_nhap');
+    $target->delete();
    }
-   DB::table('nguoi_dung')->where('id',$id)->delete();
   },3);
-  return back()->with('success','Đã xóa tài khoản.');
  }
  public function attempts(Request $r,ExamService $service){
   $service->expireDue();
@@ -174,7 +195,13 @@ class AdminController {
   foreach(['exam'=>'de_thi_id','user'=>'nguoi_dung_id','status'=>'trang_thai'] as $key=>$col) if(!empty($f[$key]))$query->where('l.'.$col,$f[$key]);
   $completed=(clone $query)->where('l.trang_thai','<>','dang_lam');
   $summary=['count'=>(clone $query)->count(),'completed'=>(clone $completed)->count(),'avg'=>(clone $completed)->avg('l.tong_diem'),'max'=>(clone $completed)->max('l.tong_diem')];
-  $attempts=$query->orderByDesc('l.id')->paginate(20)->withQueryString();$exams=DB::table('de_thi')->orderBy('tieu_de')->get();$users=DB::table('nguoi_dung')->select('id','ho_ten','email')->orderBy('ho_ten')->get();
+  $attempts=$query->orderByDesc('l.id')->paginate(20)->withQueryString();$exams=DB::table('de_thi')->orderBy('tieu_de')->get();
+  // Giữ bộ lọc theo tài khoản đã xóa nếu có lịch sử thi.
+  $users=DB::table('nguoi_dung')->where(function($query){
+   $query->whereNull('deleted_at')->orWhereExists(function($attempt){
+    $attempt->selectRaw('1')->from('luot_thi')->whereColumn('luot_thi.nguoi_dung_id','nguoi_dung.id');
+   });
+  })->select('id','ho_ten','email')->orderBy('ho_ten')->get();
   return view('admin.attempts',compact('attempts','exams','users','summary'));
  }
  public function extendAttempt(Request $r,int $id,ExamService $service){

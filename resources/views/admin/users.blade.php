@@ -2,18 +2,32 @@
 @section('title','Người dùng')
 @section('content')
 <h1>Quản lý người dùng</h1>
-<form class="panel inline-form" method="GET">
+<nav class="actions mb-3" aria-label="Danh sách tài khoản">
+ <a class="btn {{ $deleted ? 'btn-light' : 'btn-primary' }} btn-sm" href="{{ route('admin.users') }}">Người dùng</a>
+ <a class="btn {{ $deleted ? 'btn-primary' : 'btn-light' }} btn-sm" href="{{ route('admin.users',['deleted'=>1]) }}">Đã xóa</a>
+</nav>
+<form class="panel inline-form" method="GET" action="{{ route('admin.users') }}">
+ @if($deleted)<input type="hidden" name="deleted" value="1">@endif
  <input class="form-control" aria-label="Tìm người dùng" name="q" placeholder="Tên hoặc email" value="{{ request('q') }}">
  <button class="btn btn-primary">Tìm kiếm</button>
 </form>
 <div class="panel table-wrap mt-3">
  <table class="table">
-  <thead><tr><th>Họ tên / Email</th><th>Vai trò và trạng thái</th><th>Thao tác</th></tr></thead>
+  <thead><tr><th>Họ tên / Email</th><th>{{ $deleted ? 'Ngày xóa (giờ VN)' : 'Vai trò và trạng thái' }}</th><th>Thao tác</th></tr></thead>
   <tbody>
   @forelse($users as $u)
    <tr>
     <td><strong>{{ $u->ho_ten }}</strong><br><small>{{ $u->email }}</small></td>
-    @if((int)$u->id === (int)auth()->id())
+    @if($deleted)
+     <td>{{ $u->deleted_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</td>
+     <td>
+      <form method="POST" action="{{ route('admin.user.restore',$u->id) }}"
+            data-confirm="Khôi phục tài khoản {{ $u->ho_ten }} ({{ $u->email }}) với vai trò và trạng thái cũ?">
+       @csrf
+       <button class="btn btn-outline-primary btn-sm" type="submit">Khôi phục</button>
+      </form>
+     </td>
+    @elseif((int)$u->id === (int)auth()->id())
      <td colspan="2"><span class="tag">Tài khoản của bạn</span></td>
     @else
      <td>
@@ -29,23 +43,19 @@
         <option value="khoa" @selected($u->trang_thai==='khoa')>Bị khóa</option>
        </select>
       </form>
-      @if($u->co_luot_thi)
-       <small id="history-{{ $u->id }}">Đã có lượt thi. Chỉ có thể khóa tài khoản để giữ lịch sử.</small>
+      @if($u->dang_thi)
+       <small>Đang thi. Xóa tài khoản sẽ ngắt quyền làm bài.</small>
       @endif
      </td>
      <td>
       <div class="actions">
        <button type="submit" form="update-user-{{ $u->id }}" class="btn btn-outline-primary btn-sm">Lưu</button>
-       @if($u->co_luot_thi)
-        <button type="button" disabled aria-describedby="history-{{ $u->id }}" class="btn btn-outline-danger btn-sm">Xóa</button>
-       @else
-        <form method="POST" action="{{ route('admin.user.delete',$u->id) }}"
-              data-confirm="Xóa vĩnh viễn tài khoản {{ $u->ho_ten }} ({{ $u->email }})? Thao tác này không thể hoàn tác.">
-         @csrf
-         @method('DELETE')
-         <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Xóa tài khoản {{ $u->email }}">Xóa</button>
-        </form>
-       @endif
+       <form method="POST" action="{{ route('admin.user.delete',$u->id) }}"
+             data-confirm="Xóa tài khoản {{ $u->ho_ten }} ({{ $u->email }})? {{ $u->dang_thi ? 'Thí sinh sẽ không thể tiếp tục làm bài. ' : '' }}Lịch sử thi và điểm số vẫn được giữ lại. Bạn có thể khôi phục tài khoản trong mục Đã xóa.">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Xóa tài khoản {{ $u->email }}">Xóa</button>
+       </form>
       </div>
      </td>
     @endif

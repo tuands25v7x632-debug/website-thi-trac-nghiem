@@ -91,16 +91,16 @@ class QuizTest extends TestCase {
   $this->actingAs($this->user('admin'))->delete("/admin/de-thi/$e")->assertSessionHasErrors('form');
   $this->assertDatabaseHas('luot_thi',['id'=>$a]);
  }
- public function test_admin_can_confirm_and_delete_an_unused_account():void{
+ public function test_admin_can_confirm_and_soft_delete_an_unused_account():void{
   $admin=$this->user('admin');$target=$this->user('giao_vien');
   $list=route('admin.users',['q'=>$target->email]);
   $this->actingAs($admin)->get($list)->assertOk()
-   ->assertSee('data-confirm="Xóa vĩnh viễn tài khoản',false)
+   ->assertSee('data-confirm="Xóa tài khoản',false)
    ->assertSee('name="_method" value="DELETE"',false)
    ->assertSee('form="update-user-'.$target->id.'"',false);
   $this->from($list)->post(route('admin.user.delete',$target->id),['_method'=>'DELETE'])
    ->assertRedirect($list)->assertSessionHas('success');
-  $this->assertDatabaseMissing('nguoi_dung',['id'=>$target->id]);
+  $this->assertSoftDeleted($target);
   $this->assertDatabaseHas('nguoi_dung',['id'=>$admin->id]);
   $this->delete(route('admin.user.delete',$target->id))->assertNotFound();
  }
@@ -113,20 +113,64 @@ class QuizTest extends TestCase {
   $this->actingAs($admin)->get('/admin/tai-khoan')
    ->assertDontSee('action="'.route('admin.user.delete',$admin->id).'"',false);
   $this->delete(route('admin.user.delete',$admin->id))->assertSessionHasErrors('form');
-  $this->assertDatabaseCount('nguoi_dung',3);
+  $this->assertSame(3,User::count());
  }
- public function test_attempts_block_deletion_before_and_after_submission():void{
+ public function test_soft_delete_retains_scores_history_and_email_until_restored():void{
   $admin=$this->user('admin');$student=$this->user();
   $attempt=$this->start($student,$this->exam());
-  $url=route('admin.user.delete',$student->id);
-  $this->actingAs($admin)->get('/admin/tai-khoan')->assertOk()
-   ->assertSee('Đã có lượt thi')->assertDontSee('value="DELETE"',false);
-  $this->delete($url)->assertSessionHasErrors('form');
-  app(ExamService::class)->submit($attempt,$student->id);
-  $this->delete($url)->assertSessionHasErrors('form');
-  $this->assertDatabaseHas('nguoi_dung',['id'=>$student->id]);
-  $this->assertDatabaseHas('luot_thi',['id'=>$attempt,'trang_thai'=>'da_nop']);
+  $service=app(ExamService::class);
+  $q=$this->question(DB::table('luot_thi')->find($attempt)->de_thi_id);
+  $answer=$this->correct($q);
+  $service->save($attempt,$student->id,$this->payload($q,$answer));
+  $service->submit($attempt,$student->id);
+  $this->actingAs($admin)->delete(route('admin.user.delete',$student->id))->assertSessionHas('success');
+  $this->assertSoftDeleted($student);
+  $this->assertNull(User::find($student->id));
+  $this->assertDatabaseHas('luot_thi',['id'=>$attempt,'trang_thai'=>'da_nop','tong_diem'=>1]);
+  $this->assertDatabaseHas('chi_tiet_bai_lam',['luot_thi_id'=>$attempt,'cau_hoi_id'=>$q,'dap_an_id'=>$answer,'diem_dat_duoc'=>1]);
+  $this->get('/admin/tai-khoan')->assertOk()->assertDontSee($student->email);
+  $this->get('/admin')->assertOk()->assertViewHas('stats',fn($stats)=>$stats['users']===0);
+  $this->get('/admin/luot-thi?user='.$student->id)->assertOk()->assertSee($student->email)
+    ->assertViewHas('summary',fn($s)=>$s['completed']==1 && $s['avg']==1);
+  $this->get('/admin/luot-thi/'.$attempt)->assertOk();
+  $restore=route('admin.user.restore',$student->id);
+  $this->get(route('admin.users',['deleted'=>1,'q'=>$student->email]))->assertOk()
+    ->assertSee($student->email)->assertSee($restore,false)->assertDontSee('value="DELETE"',false);
+  $this->post(route('admin.user.update',$student->id),['vai_tro'=>'admin','trang_thai'=>'hoat_dong'])->assertNotFound();
+  $this->post('/dang-xuat');
+  $creds=['email'=>$student->email,'password'=>'password123'];
+  $this->post('/dang-nhap',$creds)->assertSessionHasErrors('email');
+  $this->assertGuest();
+  $this->post('/dang-ky',$creds+['ho_ten'=>'Khác','password_confirmation'=>'password123'])->assertSessionHasErrors('email');
+  $this->actingAs($this->user('giao_vien'))->post($restore)->assertForbidden();
+  $this->actingAs($admin)->post($restore)->assertSessionHas('success');
+  $this->post($restore)->assertNotFound();
+  $this->assertNotSoftDeleted($student);
+  $this->post('/dang-xuat');
+  $this->actingAs(User::findOrFail($student->id))->withSession(['phien_dang_nhap'=>0])
+    ->get('/lich-su')->assertRedirect(route('login'));
+  $this->assertGuest();
+  $this->post('/dang-nhap',$creds)->assertRedirect('/');
+  $this->get('/lich-su')->assertOk()->assertViewHas('attempts',fn($list)=>$list->first()->id==$attempt);
+  $this->get("/luot-thi/$attempt/ket-qua")->assertOk();
+ }
+ public function test_soft_delete_does_not_discard_an_open_attempt():void{
+  $student=$this->user();$exam=$this->exam();$attempt=$this->start($student,$exam);
+  $this->actingAs($this->user('admin'))->get('/admin/tai-khoan')
+    ->assertSee('Đang thi')->assertSee('value="DELETE"',false);
+  $this->delete(route('admin.user.delete',$student->id))->assertSessionHas('success');
+  $this->assertSoftDeleted($student);
+  $this->assertDatabaseHas('luot_thi',['id'=>$attempt,'trang_thai'=>'dang_lam']);
   $this->assertDatabaseHas('chi_tiet_bai_lam',['luot_thi_id'=>$attempt]);
+  DB::table('luot_thi')->where('id',$attempt)->update(['han_nop_luc'=>now()->subMinute()]);
+  $this->assertSame(1,app(ExamService::class)->expireDue());
+  $this->assertDatabaseHas('luot_thi',['id'=>$attempt,'trang_thai'=>'het_gio']);
+ }
+ public function test_restore_keeps_a_locked_teacher_locked():void{
+  $teacher=$this->user('giao_vien');$teacher->update(['trang_thai'=>'khoa']);
+  $this->actingAs($this->user('admin'))->delete(route('admin.user.delete',$teacher->id))->assertSessionHas('success');
+  $this->post(route('admin.user.restore',$teacher->id))->assertSessionHas('success');
+  $this->assertDatabaseHas('nguoi_dung',['id'=>$teacher->id,'vai_tro'=>'giao_vien','deleted_at'=>null,'trang_thai'=>'khoa']);
  }
  public function test_admin_views_render():void{
   $e=$this->exam();$this->actingAs($this->user('admin'));

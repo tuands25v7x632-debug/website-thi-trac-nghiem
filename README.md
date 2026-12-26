@@ -6,8 +6,13 @@
 
 - Sinh viên: đăng ký, đăng nhập, đổi thông tin/mật khẩu, tìm đề theo môn/chủ đề, làm bài có đồng hồ, chọn đáp án, tự động lưu, nộp bài, chấm điểm, lịch sử và kết quả.
 - Giáo viên: quản lý môn/chủ đề, ngân hàng câu hỏi, đề thi, điểm, thống kê và gia hạn lượt đang làm. CSDL không có giáo viên_id nên giáo viên quản lý chung ngân hàng nội dung; không quản lý quyền tài khoản.
-- Admin: có toàn bộ quyền giáo viên, thêm quản lý vai trò và khóa/mở tài khoản. Trong **Quản trị → Người dùng**, bấm **Xóa** và xác nhận để xóa vĩnh viễn tài khoản chưa có lượt thi. Không thể tự xóa tài khoản đang đăng nhập. Với tài khoản đã có lượt thi, kể cả bài đang làm, chọn **Bị khóa** rồi bấm **Lưu** để chặn đăng nhập và giữ lịch sử.
+- Admin có các quyền của giáo viên, được quản lý vai trò, khóa và mở khóa tài khoản. Trong **Quản trị → Người dùng**, chọn **Xóa** và xác nhận để ẩn tài khoản, chặn đăng nhập và giữ nguyên lịch sử thi, điểm số. Không thể tự xóa tài khoản đang đăng nhập. Nếu thí sinh đang thi, thao tác này sẽ ngắt quyền làm bài và thời hạn vẫn tiếp tục chạy.
+- Vào **Người dùng → Đã xóa → Khôi phục** để dùng lại tài khoản với mã, vai trò và trạng thái cũ. Tài khoản bị khóa trước đó vẫn bị khóa. Người dùng phải đăng nhập lại. Email vẫn được giữ cho tài khoản cũ nên không thể dùng để đăng ký mới.
 - Mất mạng: lưu tạm các đáp án chưa đồng bộ trong LocalStorage theo tài khoản và lượt thi, tự gửi lại khi mạng phục hồi. Hạn gốc và số phút gia hạn lưu riêng trên máy chủ. Heartbeat khoảng 20 giây khi trang hoạt động; bộ đếm kết nối lại không phải số lần mất mạng chính xác tuyệt đối. Nếu đã hết hạn, chỉ chấm đáp án máy chủ đã nhận.
+
+## Cập nhật từ bản chưa có xóa mềm
+
+Sau khi cập nhật mã nguồn, chạy `php artisan migrate` rồi `php artisan view:clear` trước khi mở lại website. Migration bổ sung `deleted_at` và `phien_dang_nhap` vào bảng `nguoi_dung`. Không cần tạo lại cơ sở dữ liệu hoặc nạp lại dữ liệu mẫu.
 
 ## 1. Chuẩn bị trên Windows
 

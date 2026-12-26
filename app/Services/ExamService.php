@@ -23,7 +23,7 @@ class ExamService {
 
  public function start(int $user, int $exam): int {
   return DB::transaction(function() use ($user,$exam) {
-   $account=DB::table('nguoi_dung')->where('id',$user)->lockForUpdate()->first();
+   $account=\App\Models\User::whereKey($user)->lockForUpdate()->first();
    abort_unless($account && $account->trang_thai==='hoat_dong',403);
    $de=DB::table('de_thi')->where('id',$exam)->lockForUpdate()->first();
    abort_if(!$de,404);
