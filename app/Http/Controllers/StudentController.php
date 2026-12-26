@@ -7,9 +7,9 @@ use Illuminate\Support\Carbon;
 class StudentController {
  public function index(Request $r){
   $f=$r->validate(['q'=>'nullable|string|max:100','mon'=>'nullable|integer','chu_de'=>'nullable|integer']);
-  $query=DB::table('de_thi as d')->join('chu_de as c','c.id','=','d.chu_de_id')->join('mon_hoc as m','m.id','=','c.mon_hoc_id')->where('d.trang_thai','cong_khai')
-   ->select('d.*','c.ten_chu_de','m.ten_mon')->selectSub(DB::table('de_thi_cau_hoi')->selectRaw('COUNT(*)')->whereColumn('de_thi_id','d.id'),'so_cau');
-  if(!empty($f['q']))$query->where(function($q)use($f){$term='%'.$f['q'].'%';$q->where('d.tieu_de','like',$term)->orWhere('c.ten_chu_de','like',$term)->orWhere('m.ten_mon','like',$term);});
+  $query=DB::table('de_thi as d')->join('chu_de as c','c.id','=','d.chu_de_id')->join('mon_hoc as m','m.id','=','c.mon_hoc_id')->leftJoin('nguoi_dung as gv','gv.id','=','d.giao_vien_id')->where('d.trang_thai','cong_khai')
+   ->select('d.*','c.ten_chu_de','m.ten_mon','gv.ho_ten as ten_giao_vien')->selectSub(DB::table('de_thi_cau_hoi')->selectRaw('COUNT(*)')->whereColumn('de_thi_id','d.id'),'so_cau');
+  if(!empty($f['q']))$query->where(function($q)use($f){$term='%'.$f['q'].'%';$q->where('d.tieu_de','like',$term)->orWhere('c.ten_chu_de','like',$term)->orWhere('m.ten_mon','like',$term)->orWhere('gv.ho_ten','like',$term);});
   if(!empty($f['mon']))$query->where('m.id',$f['mon']);
   if(!empty($f['chu_de']))$query->where('c.id',$f['chu_de']);
   $exams=$query->orderByDesc('d.id')->paginate(9)->withQueryString();
@@ -17,7 +17,7 @@ class StudentController {
   return view('student.home',compact('exams','subjects','topics'));
  }
  public function show(int $exam){
-  $de=DB::table('de_thi as d')->join('chu_de as c','c.id','=','d.chu_de_id')->join('mon_hoc as m','m.id','=','c.mon_hoc_id')->where('d.id',$exam)->where('d.trang_thai','cong_khai')->select('d.*','c.ten_chu_de','m.ten_mon')->first();abort_if(!$de,404);
+  $de=DB::table('de_thi as d')->join('chu_de as c','c.id','=','d.chu_de_id')->join('mon_hoc as m','m.id','=','c.mon_hoc_id')->leftJoin('nguoi_dung as gv','gv.id','=','d.giao_vien_id')->where('d.id',$exam)->where('d.trang_thai','cong_khai')->select('d.*','c.ten_chu_de','m.ten_mon','gv.ho_ten as ten_giao_vien')->first();abort_if(!$de,404);
   $count=DB::table('de_thi_cau_hoi')->where('de_thi_id',$exam)->count();$max=DB::table('de_thi_cau_hoi')->where('de_thi_id',$exam)->sum('diem');
   return view('student.detail',compact('de','count','max'));
  }

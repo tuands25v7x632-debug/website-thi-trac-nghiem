@@ -124,4 +124,32 @@ class TeacherOwnershipTest extends TestCase
         $this->assertDatabaseHas('de_thi', ['tieu_de' => 'Đề mới A', 'giao_vien_id' => $a->id]);
         $this->assertDatabaseMissing('de_thi_cau_hoi', ['cau_hoi_id' => $qb]);
     }
+
+    public function test_public_exam_cards_and_details_show_teacher_name_and_support_search(): void
+    {
+        $topic = $this->topic();
+        $a = $this->account('giao_vien', 'Nguyễn Văn An');
+        $b = $this->account('giao_vien', 'Trần Thị Bình');
+        $qa = $this->question($a, $topic, 'Câu của An');
+        $qb = $this->question($b, $topic, 'Câu của Bình');
+        $ea = $this->exam($a, $topic, $qa, 'Đề A');
+        $eb = $this->exam($b, $topic, $qb, 'Đề B');
+        $legacy = DB::table('de_thi')->insertGetId([
+            'chu_de_id' => $topic, 'tieu_de' => 'Đề cũ chưa có chủ',
+            'thoi_gian_phut' => 15, 'trang_thai' => 'cong_khai',
+        ]);
+
+        $this->get('/')->assertOk()->assertSee('Người ra đề:')
+            ->assertSee($a->ho_ten)->assertSee($b->ho_ten)->assertSee('Chưa cập nhật')
+            ->assertDontSee($a->email)->assertDontSee($b->email);
+        $this->get('/de-thi/'.$ea)->assertOk()->assertSee($a->ho_ten)->assertDontSee($b->ho_ten);
+        $this->get('/de-thi/'.$eb)->assertOk()->assertSee($b->ho_ten)->assertDontSee($a->ho_ten);
+        $this->get('/de-thi/'.$legacy)->assertOk()->assertSee('Chưa cập nhật');
+
+        $this->get('/?'.http_build_query(['q' => $a->ho_ten]))->assertOk()
+            ->assertViewHas('exams', fn ($list) => $list->total() === 1 && (int)$list->first()->id === $ea);
+        // Xóa mềm không làm mất thông tin tên người sở hữu đề thi đã công khai.
+        $a->delete();
+        $this->get('/de-thi/'.$ea)->assertOk()->assertSee($a->ho_ten);
+    }
 }
