@@ -77,7 +77,11 @@ class QuizTest extends TestCase {
   $this->assertDatabaseHas('luot_thi',['id'=>$a,'trang_thai'=>'het_gio','tong_diem'=>1]);
  }
  public function test_teacher_extension_is_respected_by_server_and_scheduler():void{
-  $e=$this->exam();$u=$this->user();$teacher=$this->user('giao_vien');$a=$this->start($u,$e);
+  $e=$this->exam();$u=$this->user();$teacher=$this->user('giao_vien');
+  DB::table('de_thi')->where('id',$e)->update(['giao_vien_id'=>$teacher->id]);
+  DB::table('cau_hoi')->whereIn('id',DB::table('de_thi_cau_hoi')->where('de_thi_id',$e)->select('cau_hoi_id'))->update(['giao_vien_id'=>$teacher->id]);
+  $a=$this->start($u,$e);
+  $this->actingAs($this->user('giao_vien'))->post("/admin/luot-thi/$a/gia-han",['gia_han_phut'=>10])->assertNotFound();
   $this->actingAs($teacher)->post("/admin/luot-thi/$a/gia-han",['gia_han_phut'=>10])->assertRedirect();
   DB::table('luot_thi')->where('id',$a)->update(['han_nop_luc'=>now()->subMinute()]);
   $this->assertSame(0,app(ExamService::class)->expireDue());

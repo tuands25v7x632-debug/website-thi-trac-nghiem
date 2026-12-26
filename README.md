@@ -5,10 +5,19 @@
 ## Chức năng
 
 - Sinh viên: đăng ký, đăng nhập, đổi thông tin/mật khẩu, tìm đề theo môn/chủ đề, làm bài có đồng hồ, chọn đáp án, tự động lưu, nộp bài, chấm điểm, lịch sử và kết quả.
-- Giáo viên: quản lý môn/chủ đề, ngân hàng câu hỏi, đề thi, điểm, thống kê và gia hạn lượt đang làm. CSDL không có giáo viên_id nên giáo viên quản lý chung ngân hàng nội dung; không quản lý quyền tài khoản.
+- Giáo viên: chỉ quản lý câu hỏi, đề thi, điểm, thống kê và gia hạn lượt thi thuộc tài khoản của mình (`giao_vien_id`). Được xem danh mục môn/chủ đề chung, không chỉnh sửa danh mục hoặc quản lý tài khoản.
 - Admin có các quyền của giáo viên, được quản lý vai trò, khóa và mở khóa tài khoản. Trong **Quản trị → Người dùng**, chọn **Xóa** và xác nhận để ẩn tài khoản, chặn đăng nhập và giữ nguyên lịch sử thi, điểm số. Không thể tự xóa tài khoản đang đăng nhập. Nếu thí sinh đang thi, thao tác này sẽ ngắt quyền làm bài và thời hạn vẫn tiếp tục chạy.
 - Vào **Người dùng → Đã xóa → Khôi phục** để dùng lại tài khoản với mã, vai trò và trạng thái cũ. Tài khoản bị khóa trước đó vẫn bị khóa. Người dùng phải đăng nhập lại. Email vẫn được giữ cho tài khoản cũ nên không thể dùng để đăng ký mới.
 - Mất mạng: lưu tạm các đáp án chưa đồng bộ trong LocalStorage theo tài khoản và lượt thi, tự gửi lại khi mạng phục hồi. Hạn gốc và số phút gia hạn lưu riêng trên máy chủ. Heartbeat khoảng 20 giây khi trang hoạt động; bộ đếm kết nối lại không phải số lần mất mạng chính xác tuyệt đối. Nếu đã hết hạn, chỉ chấm đáp án máy chủ đã nhận.
+
+## Cập nhật phân quyền giáo viên
+
+Sao lưu CSDL, kéo mã mới và chạy `php artisan migrate`, sau đó `php artisan optimize:clear`. Migration thêm `giao_vien_id` vào `de_thi` và `cau_hoi`, tương thích nếu hai cột và khóa ngoại đã có sẵn. Không dùng `migrate:fresh` trên CSDL cần giữ.
+
+- Đề và câu hỏi mới do giáo viên tạo tự động nhận ID tài khoản đăng nhập. Admin được quản lý tất cả; khi Admin tạo đề từ ngân hàng câu hỏi của một chủ sở hữu, đề mới thuộc chủ sở hữu đó. Mọi câu hỏi của một đề phải cùng chủ sở hữu.
+- Môn/chủ đề là danh mục dùng chung; chỉ Admin được tạo/sửa/xóa. Đề công khai vẫn dành cho sinh viên/khách như trước.
+- CSDL cũ hoặc dữ liệu mẫu do seeder tạo có thể chưa có chủ sở hữu (`giao_vien_id IS NULL`). Giáo viên không nhìn thấy dữ liệu này trong quản trị. Admin cần xác minh và gán từng đề/câu hỏi cho đúng giáo viên; không tự động gán toàn bộ cho một tài khoản. Kiểm tra bằng `SELECT id, tieu_de FROM de_thi WHERE giao_vien_id IS NULL;` và `SELECT id FROM cau_hoi WHERE giao_vien_id IS NULL;`. Gán cả đề và các câu hỏi của đề cho cùng người; không chạy lại seeder chỉ để gán quyền.
+- Cột tạm cho phép NULL để bảo toàn dữ liệu cũ và các seeder hiện có. Chỉ nâng lên NOT NULL sau khi xử lý toàn bộ dữ liệu và các luồng nạp dữ liệu.
 
 ## Cập nhật từ bản chưa có xóa mềm
 
